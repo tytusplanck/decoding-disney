@@ -8,7 +8,7 @@ const siteOrigin = Astro.site?.toString() ?? SITE_ORIGIN
 const canonicalUrl = buildCanonicalUrl(ABOUT_ROUTE, siteOrigin)
 const structuredData = JSON.stringify(buildAboutPageJsonLd(siteOrigin))
 const description =
-  'How Tytus Planck researches, writes, and updates Decoding Disney as an independent Walt Disney World planning resource.'
+  'How Tytus researches, writes, and updates Decoding Disney as an independent Walt Disney World planning resource.'
 ---
 
 <BaseLayout

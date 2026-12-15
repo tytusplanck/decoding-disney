@@ -3,7 +3,7 @@ title: 'Maximizing Fun at Disney Parks: A Look at the Child Swap System'
 excerpt: "Learn how Disney's Child Swap (Rider Switch) system helps families with young children maximize their park experience. Discover how to efficiently use this system to reduce wait times, ensure everyone enjoys attractions, and combine it with Genie+ for the ultimate park optimization strategy."
 date: '2024-02-13'
 author:
-  name: 'Tytus Planck'
+  name: 'Tytus'
 ---
 
 When visiting Disney parks, balancing the thrill of rides with family needs can be a challenging feat, especially with young children in tow. Enter the Child Swap (sometimes called Rider Switch) system—an incredibly efficient solution for families wanting to enjoy the more adventurous attractions without the long waits.

@@ -1,12 +1,6 @@
 ---
 import { PRODUCT_ROUTE } from '../lib/product'
-import {
-  ABOUT_ROUTE,
-  AUTHOR_NAME,
-  CONTACT_EMAIL,
-  INDEPENDENCE_NOTICE,
-  SITE_NAME,
-} from '../lib/site'
+import { ABOUT_ROUTE, CONTACT_EMAIL, INDEPENDENCE_NOTICE, SITE_NAME } from '../lib/site'
 
 const currentYear = new Date().getFullYear()
 ---
@@ -18,7 +12,6 @@ const currentYear = new Date().getFullYear()
       <a href={ABOUT_ROUTE}>About and methodology</a>
       <a href={`mailto:${CONTACT_EMAIL}`}>Contact and product support</a>
     </div>
-    <p>Written and built by {AUTHOR_NAME} in Cincinnati.</p>
     <p>{INDEPENDENCE_NOTICE}</p>
     <p>Copyright &copy; {currentYear} {SITE_NAME}. All rights reserved.</p>
   </div>

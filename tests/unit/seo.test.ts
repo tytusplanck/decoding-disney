@@ -26,7 +26,7 @@ function makePost(data: Partial<PostEntry['data']> = {}): PostEntry {
       excerpt: 'A short excerpt.',
       date: new Date('2026-01-15T00:00:00.000Z'),
       draft: false,
-      author: { name: 'Tytus Planck' },
+      author: { name: 'Tytus' },
       ...data,
     },
   } as PostEntry

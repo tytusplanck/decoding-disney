@@ -58,7 +58,7 @@ title: 'Post title'
 excerpt: 'Short summary used in SEO and feeds'
 date: '2026-02-07'
 author:
-  name: 'Tytus Planck'
+  name: 'Tytus'
 ---
 ```
 

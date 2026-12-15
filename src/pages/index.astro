@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import DateFormatter from '../components/DateFormatter.astro'
 import { getPublishedPostsSorted } from '../lib/posts'
 import { PRODUCT_ROUTE } from '../lib/product'
-import { ABOUT_ROUTE, SITE_DESCRIPTION, SITE_NAME, SITE_ORIGIN } from '../lib/site'
+import { SITE_DESCRIPTION, SITE_NAME, SITE_ORIGIN } from '../lib/site'
 import { buildHomePageJsonLd } from '../lib/seo'
 
 const posts = await getPublishedPostsSorted()
@@ -15,17 +15,7 @@ const structuredData = JSON.stringify(buildHomePageJsonLd(siteOrigin))
   <main id="main-content" class="home-page">
     <div class="home-shell">
       <section class="home-intro" aria-labelledby="home-title">
-        <h1 id="home-title">Practical Disney planning, clearly explained.</h1>
-        <p>
-          I’m Tytus Planck. I write about Disney World trips with young kids and the planning
-          choices behind them: what worked for my family, what the current rules say, and what I’d
-          consider next time.
-        </p>
-        <a href={ABOUT_ROUTE}>How I research and update Decoding Disney</a>
-      </section>
-
-      <section class="home-product" aria-labelledby="home-product-title">
-        <h2 id="home-product-title">Build a Lightning Lane plan you understand.</h2>
+        <h1 id="home-title">Build a Lightning Lane plan you understand.</h1>
         <p>
           The Park Day Playbook turns attraction judgment into an advance plan, rope-drop strategy,
           and clear next-target order for your park day.

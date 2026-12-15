@@ -36,13 +36,14 @@ describe('rendered route smoke checks', () => {
   it('renders the home page with expected copy', () => {
     const html = readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8')
     expect(html).toContain('Decoding Disney')
-    expect(html).toContain('Practical Disney planning, clearly explained.')
+    expect(html).toMatch(/<h1[^>]*>Build a Lightning Lane plan you understand\.<\/h1>/)
+    expect(html).not.toContain('How I research and update Decoding Disney')
     expect(html).toContain('Latest articles')
     expect(html).toContain('Explore the Park Day Playbook')
     expect(html).not.toMatch(/waitlist|launch list|join the list/i)
     expect(html).not.toMatch(/ultimate guide|insider knowledge|magical experiences/i)
     expect(html.match(/<h1\b/gi) ?? []).toHaveLength(1)
-    expect(html.match(/<h2\b/gi) ?? []).toHaveLength(2)
+    expect(html.match(/<h2\b/gi) ?? []).toHaveLength(1)
     expect(html.match(/<h3\b/gi) ?? []).toHaveLength(0)
 
     for (const post of getPublishedPosts()) {
@@ -80,7 +81,7 @@ describe('rendered route smoke checks', () => {
 
     expect(html).toContain('<h1')
     expect(html).toContain('About Decoding Disney')
-    expect(html).toContain('Tytus Planck')
+    expect(html).toContain('Tytus')
     expect(html).toContain('First-hand experience')
     expect(html).toContain('official sources')
     expect(html).toContain('independent, unofficial')
@@ -120,7 +121,7 @@ describe('rendered route smoke checks', () => {
     expect(customerFacingHtml.match(/<h1\b/gi) ?? []).toHaveLength(1)
     expect(customerFacingHtml).toMatch(/<h1[^>]*>Park Day Playbook<\/h1>/)
     expect(normalizedCustomerFacingHtml).toContain(
-      'Use Tytus Planck’s strategy to protect scarce selections, choose what to book after your first tap, and adapt when the park day changes.'
+      'Use Tytus’s strategy to protect scarce selections, choose what to book after your first tap, and adapt when the park day changes.'
     )
     expect(normalizedCustomerFacingHtml).toContain(
       'A Walt Disney World planning spreadsheet covering all four parks and eight entrance-and-rope-drop touring setups.'

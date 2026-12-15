@@ -201,7 +201,7 @@ excerpt: |
   One of the biggest surprises about raising my son has been how much we've gravitated toward old-school Disney movies...
 date: '2025-01-17'
 author:
-  name: 'Tytus Planck'
+  name: 'Tytus'
 coverImage: ./cover.jpg
 ---
 ```
@@ -236,7 +236,7 @@ Create `astro/src/components/Footer.astro`:
     <div class="py-10 flex flex-col items-center">
       <p class="text-center mt-8 text-xs text-gray-500 sm:mt-0">
         Copyright &copy; 2025 Decoding Disney. All rights reserved. Built
-        with 🔥 in Cincinnati, Ohio.
+        with 🔥.
       </p>
     </div>
   </div>
@@ -969,5 +969,5 @@ Cutover Readiness
 - Rollback plan: Revert to pre-swap commit or restore archived Next.js branch
 
 Next Steps
-- Approvals required: Deploy owner (Tytus Planck)
+- Approvals required: Deploy owner (Tytus)
 - Update hosting (e.g. Vercel) build command to `npm run build` with `dist/` output and run `npm run preview` locally for final QA

@@ -10,7 +10,7 @@ across the blog, product page, social artwork, and spreadsheet.
 
 Write as a knowledgeable person helping another person make a practical decision.
 
-- Personal: use first person when describing Tytus Planck's experience or judgment.
+- Personal: use first person when describing Tytus's experience or judgment.
 - Practical: explain what someone can do next.
 - Independent: distinguish Decoding Disney from Disney without sounding defensive.
 - Clear: prefer concrete language and short sentences.

@@ -3,7 +3,7 @@ title: 'Is it worth it to take my 9 month old to Disney World?'
 excerpt: 'Explore the pros and cons of taking a 9-month-old to Disney World, from free admission and family memories to practical challenges like baby care and parent exhaustion. Learn from personal experience how to decide if a Disney trip with an infant is right for your family.'
 date: '2024-10-15'
 author:
-  name: 'Tytus Planck'
+  name: 'Tytus'
 ---
 
 Click bait title I know… but a common argument online when it comes to planning a vacation to Disney World with young kids. The answer is honestly not black and white, and truthfully a lot of it depends on what you’re willing to do. I personally took my nine-month-old on a trip and I’m here to give you all the reasons you might want and not want to take your little one to a Disney park!
