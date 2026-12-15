@@ -4,7 +4,6 @@ excerpt: "Learn how Disney's Child Swap (Rider Switch) system helps families wit
 date: '2024-02-13'
 author:
   name: 'Tytus Planck'
-coverImage: ./cover.jpg
 ---
 
 When visiting Disney parks, balancing the thrill of rides with family needs can be a challenging feat, especially with young children in tow. Enter the Child Swap (sometimes called Rider Switch) system—an incredibly efficient solution for families wanting to enjoy the more adventurous attractions without the long waits.

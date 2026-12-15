@@ -9,6 +9,8 @@ interface PostData {
   updatedDate?: unknown
   draft?: unknown
   author?: unknown
+  coverImage?: unknown
+  coverImageAlt?: unknown
   keywords?: unknown
   ogImage?: unknown
 }
@@ -16,7 +18,7 @@ interface PostData {
 export interface ParsedPost {
   slug: string
   filePath: string
-  coverImagePath: string
+  coverImagePath: string | null
   body: string
   data: PostData
 }
@@ -34,20 +36,28 @@ export function getPostSlugs(): string[] {
     .sort()
 }
 
+function resolveCoverImagePath(postDir: string, coverImage: unknown): string | null {
+  if (typeof coverImage !== 'string' || coverImage.trim().length === 0) {
+    return null
+  }
+
+  return path.resolve(postDir, coverImage)
+}
+
 export function getParsedPosts(): ParsedPost[] {
   return getPostSlugs().map((slug) => {
     const postDir = path.join(POSTS_DIR, slug)
     const filePath = path.join(postDir, 'index.md')
-    const coverImagePath = path.join(postDir, 'cover.jpg')
     const source = readFileSync(filePath, 'utf8')
     const parsed = matter(source)
+    const data = parsed.data as PostData
 
     return {
       slug,
       filePath,
-      coverImagePath,
+      coverImagePath: resolveCoverImagePath(postDir, data.coverImage),
       body: parsed.content,
-      data: parsed.data as PostData,
+      data,
     }
   })
 }

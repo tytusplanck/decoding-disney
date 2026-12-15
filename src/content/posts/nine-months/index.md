@@ -4,7 +4,6 @@ excerpt: 'Explore the pros and cons of taking a 9-month-old to Disney World, fro
 date: '2024-10-15'
 author:
   name: 'Tytus Planck'
-coverImage: ./cover.jpg
 ---
 
 Click bait title I know… but a common argument online when it comes to planning a vacation to Disney World with young kids. The answer is honestly not black and white, and truthfully a lot of it depends on what you’re willing to do. I personally took my nine-month-old on a trip and I’m here to give you all the reasons you might want and not want to take your little one to a Disney park!

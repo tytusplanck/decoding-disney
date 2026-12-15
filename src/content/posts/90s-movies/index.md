@@ -5,7 +5,6 @@ excerpt: |
 date: '2025-01-17'
 author:
   name: 'Tytus Planck'
-coverImage: ./cover.jpg
 ---
 
 One of the biggest surprises about raising my son has been how much we've gravitated toward old-school Disney movies. In prepping for our Disney World trips, we focused on movies that tied into the parks—and what we quickly realized? The little dude LOVES the classics. Now, don't get me wrong. _Bluey_ is great. But when it comes to family movie nights, we keep finding ourselves hitting play on Disney's 90s golden era. So, if you're looking to introduce your kid to some animated greatness (and sneak in some nostalgia for yourself), here’s the must-watch list:

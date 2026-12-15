@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { getParsedPosts, getPostSlugs } from '../helpers/content'
 
@@ -52,9 +52,22 @@ describe('content invariants', () => {
     }
   })
 
-  it('keeps a colocated cover image for every post', () => {
+  it('requires a real cover file and meaningful alt text only when a cover is declared', () => {
     for (const post of getParsedPosts()) {
-      expect(existsSync(post.coverImagePath)).toBe(true)
+      const hasCover = asNonEmptyString(post.data.coverImage)
+
+      if (!hasCover) {
+        expect(post.data.coverImageAlt).toBeUndefined()
+        expect(post.coverImagePath).toBeNull()
+        continue
+      }
+
+      expect(asNonEmptyString(post.data.coverImageAlt)).toBe(true)
+      expect(post.data.coverImageAlt).not.toMatch(/^cover image for\b/i)
+      expect(post.coverImagePath).not.toBeNull()
+      expect(existsSync(post.coverImagePath!)).toBe(true)
+      expect(statSync(post.coverImagePath!).isFile()).toBe(true)
+      expect(statSync(post.coverImagePath!).size).toBeGreaterThan(0)
     }
   })
 })

@@ -39,14 +39,15 @@ This repo uses Husky + lint-staged. After `npm install`, staged files are auto-l
 
 ## Content
 
-Markdown posts live under `src/content/posts/<slug>/index.md` with colocated `cover.jpg` files for optimized images.
+Markdown posts live under `src/content/posts/<slug>/index.md`. Cover images are optional; when present they are colocated with the post for optimized images.
 
 ## How To Update Content
 
 ### 1) Create or edit a post
 
 - Location: `src/content/posts/<slug>/index.md`
-- Cover image: `src/content/posts/<slug>/cover.jpg`
+- Cover image (optional): colocated with the post, referenced as `coverImage: ./cover.jpg`
+- If a cover is present, also set nonempty, specific `coverImageAlt`
 - Keep one folder per post slug.
 
 ### 2) Use required frontmatter
@@ -58,12 +59,12 @@ excerpt: 'Short summary used in SEO and feeds'
 date: '2026-02-07'
 author:
   name: 'Tytus Planck'
-coverImage: ./cover.jpg
 ---
 ```
 
 Optional frontmatter:
 
+- `coverImage` / `coverImageAlt`: optional together; alt is required and must be specific whenever a cover exists
 - `updatedDate`: e.g. `'2026-02-10'` (used for article modified metadata)
 - `draft`: `true` or `false` (draft posts are excluded from home/feed/sitemap/routes)
 - `keywords`: list of SEO keywords

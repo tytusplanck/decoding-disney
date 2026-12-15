@@ -1,0 +1,56 @@
+---
+import Header from '../components/Header.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { ABOUT_ROUTE, AUTHOR_NAME, INDEPENDENCE_NOTICE, SITE_NAME, SITE_ORIGIN } from '../lib/site'
+import { buildAboutPageJsonLd, buildCanonicalUrl } from '../lib/seo'
+
+const siteOrigin = Astro.site?.toString() ?? SITE_ORIGIN
+const canonicalUrl = buildCanonicalUrl(ABOUT_ROUTE, siteOrigin)
+const structuredData = JSON.stringify(buildAboutPageJsonLd(siteOrigin))
+const description =
+  'How Tytus Planck researches, writes, and updates Decoding Disney as an independent Walt Disney World planning resource.'
+---
+
+<BaseLayout
+  title={`About ${SITE_NAME} | ${SITE_NAME}`}
+  description={description}
+  canonicalUrl={canonicalUrl}
+  authorName={AUTHOR_NAME}
+  showHeader={false}
+>
+  <Header activePage="about" />
+  <main id="main-content" class="about-page">
+    <article class="page-shell">
+      <h1>About Decoding Disney</h1>
+      <p class="page-lede">
+        I’m {AUTHOR_NAME}. I use Decoding Disney to explain the practical choices behind my family’s
+        Walt Disney World trips, especially trips with young kids and days that require a real plan.
+      </p>
+
+      <h2>How I work</h2>
+      <p>
+        First-hand experience stays labeled as experience. For policies, attraction details, and
+        product specifications that can change, I check official sources and link them in the
+        article. When a substantive review changes or reconfirms time-sensitive guidance, the page
+        shows an updated date.
+      </p>
+      <p>
+        Recommendations are judgment, not a promise about wait times, availability, attraction
+        operation, or how another family’s day will go. If something needs a personal call, I try to
+        say so plainly.
+      </p>
+
+      <h2>About the Park Day Playbook</h2>
+      <p>
+        The Playbook applies that same judgment to advance selections, entrance-specific rope drop,
+        early first taps, burner Lightning Lanes, and what to book next. It is a planning resource;
+        it does not make reservations or read live inventory. The Playbook is available as a digital
+        download on Etsy.
+      </p>
+
+      <h2>Independence</h2>
+      <p>{INDEPENDENCE_NOTICE}</p>
+    </article>
+  </main>
+  <script type="application/ld+json" is:inline set:html={structuredData} />
+</BaseLayout>

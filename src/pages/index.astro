@@ -1,40 +1,54 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
+import DateFormatter from '../components/DateFormatter.astro'
 import { getPublishedPostsSorted } from '../lib/posts'
+import { PRODUCT_ROUTE } from '../lib/product'
+import { ABOUT_ROUTE, SITE_DESCRIPTION, SITE_NAME, SITE_ORIGIN } from '../lib/site'
+import { buildHomePageJsonLd } from '../lib/seo'
 
 const posts = await getPublishedPostsSorted()
+const siteOrigin = Astro.site?.toString() ?? SITE_ORIGIN
+const structuredData = JSON.stringify(buildHomePageJsonLd(siteOrigin))
 ---
 
-<BaseLayout title="Decoding Disney" showHeader={false}>
-  <main id="main-content" class="min-h-screen flex flex-col">
-    <section class="flex flex-col items-start justify-center w-full min-h-screen p-4 md:p-8">
-      <h1 class="text-4xl md:text-6xl font-bold text-gray-900 mb-4">Decoding Disney.</h1>
-      <h2 class="text-lg md:text-xl text-gray-700">
-        Join me as I share <strong>tips</strong>, <strong>tricks</strong>, and <strong
-          >insights</strong
-        > to help you make the most of your Disney vacations. Together, we'll <em class="italic"
-          >decode</em
-        > the secrets of Disney World and create <em class="font-semibold">magical experiences</em> for
-        everyone.
-      </h2>
+<BaseLayout title={SITE_NAME} description={SITE_DESCRIPTION}>
+  <main id="main-content" class="home-page">
+    <div class="home-shell">
+      <section class="home-intro" aria-labelledby="home-title">
+        <h1 id="home-title">Practical Disney planning, clearly explained.</h1>
+        <p>
+          I’m Tytus Planck. I write about Disney World trips with young kids and the planning
+          choices behind them: what worked for my family, what the current rules say, and what I’d
+          consider next time.
+        </p>
+        <a href={ABOUT_ROUTE}>How I research and update Decoding Disney</a>
+      </section>
 
-      <div class="flex flex-col items-start text-left w-full mt-16">
-        <h3 class="text-lg md:text-xl font-bold mb-4 text-gray-900">Latest articles &#128071;</h3>
-        <ul class="flex flex-col space-y-4 w-full">
+      <section class="home-product" aria-labelledby="home-product-title">
+        <h2 id="home-product-title">Build a Lightning Lane plan you understand.</h2>
+        <p>
+          The Park Day Playbook turns attraction judgment into an advance plan, rope-drop strategy,
+          and clear next-target order for your park day.
+        </p>
+        <a href={PRODUCT_ROUTE}>Explore the Park Day Playbook</a>
+      </section>
+
+      <section class="home-articles" id="articles" aria-labelledby="articles-title">
+        <h2 id="articles-title">Latest articles</h2>
+        <ul>
           {
             posts.map((post) => (
               <li>
-                <a
-                  href={`/posts/${post.slug}`}
-                  class="text-md md:text-lg font-semibold text-gray-600 hover:text-blue-900 transition-colors"
-                >
-                  {post.data.title}
+                <a href={`/posts/${post.slug}/`}>
+                  <span class="home-articles__title">{post.data.title}</span>
+                  <DateFormatter date={post.data.date} />
                 </a>
               </li>
             ))
           }
         </ul>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
+  <script type="application/ld+json" is:inline set:html={structuredData} />
 </BaseLayout>

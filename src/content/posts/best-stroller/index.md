@@ -4,7 +4,6 @@ excerpt: 'Discover the top travel strollers for Disney World in 2024, including 
 date: '2024-03-10'
 author:
   name: 'Tytus Planck'
-coverImage: ./cover.jpg
 ---
 
 When planning a trip to Disney, choosing the right stroller can make all the difference. The following list is a great set of strollers for any vacation with a focus on compact design while still including great features. Here’s a closer look at three top picks for families visiting the parks, starting with my personal favorite.

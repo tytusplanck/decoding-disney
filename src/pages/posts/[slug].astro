@@ -1,10 +1,11 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro'
-import PostTitle from '../../components/PostTitle.astro'
-import DateFormatter from '../../components/DateFormatter.astro'
 import { Image } from 'astro:assets'
+import DateFormatter from '../../components/DateFormatter.astro'
+import PostTitle from '../../components/PostTitle.astro'
+import BaseLayout from '../../layouts/BaseLayout.astro'
 import { getPostStaticPathEntries, type PostEntry } from '../../lib/posts'
 import {
+  ABOUT_ROUTE,
   DEFAULT_OG_IMAGE_HEIGHT,
   DEFAULT_OG_IMAGE_PATH,
   DEFAULT_OG_IMAGE_WIDTH,
@@ -44,35 +45,50 @@ const structuredData = JSON.stringify(buildArticleJsonLd(entry, canonicalUrl, op
   ogImage={openGraph.imageUrl}
   ogImageWidth={openGraph.imageWidth}
   ogImageHeight={openGraph.imageHeight}
+  ogImageAlt={openGraph.imageAlt}
   publishedTime={openGraph.publishedTime}
   modifiedTime={openGraph.modifiedTime}
   authorName={openGraph.authorName}
 >
-  <main id="main-content">
-    <div class="container mx-auto px-5">
-      <article class="mb-32">
-        <div class="mb-8 md:mb-16 sm:mx-0 flex justify-center">
-          <div class="h-[512px] w-[512px]">
+  <main id="main-content" class="post-page">
+    <article class="post-article">
+      <header class="post-header">
+        <PostTitle>{data.title}</PostTitle>
+        <p class="post-byline">
+          By <a href={ABOUT_ROUTE}>{data.author.name}</a>
+          <span aria-hidden="true">·</span>
+          Published <DateFormatter date={data.date} />
+          {
+            data.updatedDate && (
+              <>
+                <span aria-hidden="true">·</span>
+                Updated <DateFormatter date={data.updatedDate} />
+              </>
+            )
+          }
+        </p>
+      </header>
+
+      {
+        data.coverImage && data.coverImageAlt && (
+          <figure class="post-cover">
             <Image
               src={data.coverImage}
-              alt={`Cover Image for ${data.title}`}
-              class="shadow-sm w-full"
-              width={512}
-              height={512}
+              alt={data.coverImageAlt}
+              widths={[390, 768, 1200]}
+              sizes="(max-width: 640px) calc(100vw - 2rem), (max-width: 1024px) calc(100vw - 3rem), 960px"
+              loading="eager"
+              decoding="async"
+              fetchpriority="high"
             />
-          </div>
-        </div>
-        <div class="flex justify-center">
-          <PostTitle>{data.title}</PostTitle>
-        </div>
-        <div class="flex justify-center max-w-2xl mx-auto mb-6 text-lg">
-          <DateFormatter date={data.date} />
-        </div>
-        <div class="max-w-2xl mx-auto markdown">
-          <Content />
-        </div>
-      </article>
-    </div>
+          </figure>
+        )
+      }
+
+      <div class="post-body markdown">
+        <Content />
+      </div>
+    </article>
   </main>
   <script type="application/ld+json" is:inline set:html={structuredData} />
 </BaseLayout>

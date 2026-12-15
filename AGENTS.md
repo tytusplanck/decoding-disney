@@ -17,7 +17,7 @@ Agent responsibilities:
 ## Project Context
 
 - Stack: Astro + TypeScript + Tailwind.
-- Content location: `src/content/posts/<slug>/index.md` with colocated `cover.jpg`.
+- Content location: `src/content/posts/<slug>/index.md` with an optional colocated cover image.
 - Deployment: Vercel only (no GitHub Actions workflow is used).
 - Vercel build command: `npm run verify` (defined in `vercel.json`).
 
@@ -116,14 +116,14 @@ When editing posts, agents must preserve schema validity:
   - `excerpt`
   - `date`
   - `author.name`
-  - `coverImage` (colocated image path in markdown frontmatter)
 - Optional but supported frontmatter:
+  - `coverImage` (colocated image path) and `coverImageAlt` (required together; alt must be nonempty and specific)
   - `updatedDate`
   - `draft`
   - `keywords`
   - `ogImage.url` (+ optional `width` and `height`)
 - Keep slug folder structure consistent.
-- Keep a valid `cover.jpg` in each post folder.
+- Do not require a cover image in each post folder. If a cover is present, colocate the file with the post and set both `coverImage` and meaningful `coverImageAlt`.
 - Start post section headings at `##` (do not jump from title directly to `###`).
 
 If content changes were not requested, do not rewrite article voice or messaging.
@@ -132,7 +132,7 @@ If content changes were not requested, do not rewrite article voice or messaging
 
 - Posts with `draft: true` must never appear in generated routes, feed, or sitemap.
 - Agents must treat draft leakage as a blocking defect.
-- Home/share fallback OG image is `/og/default-og.svg`; do not point OG defaults to favicon assets.
+- Home/share fallback OG image is `/og/default-og.png`; do not point OG defaults to favicon assets.
 
 ## Change Decomposition Rules
 

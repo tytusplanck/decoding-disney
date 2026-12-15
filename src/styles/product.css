@@ -1,0 +1,235 @@
+.product-page {
+  overflow-x: clip;
+  color: var(--site-ink);
+  background: var(--site-paper);
+}
+
+/* Product prose sits on the same centered text column as the rest of the
+   site; only the workbook screenshot breaks out to the wide measure. */
+.product-shell {
+  width: var(--site-column);
+  margin: 0 auto;
+}
+
+.product-hero {
+  border-bottom: 1px solid var(--site-divider);
+}
+
+.product-hero__inner {
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+}
+
+.product-hero h1 {
+  margin: 0;
+  color: var(--site-ink);
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.product-hero__value {
+  margin: 1.35rem 0 0;
+  color: var(--site-ink);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.product-hero__definition {
+  max-width: 44rem;
+  margin: 1rem 0 0;
+  color: var(--site-body);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.product-hero__buy {
+  margin: 1.75rem 0 0;
+}
+
+/* The one purchase action on the page: Primary action/link fill, 4px radius. */
+.product-button {
+  display: inline-block;
+  padding: 0.85rem 1.4rem;
+  border-radius: 4px;
+  background: var(--site-action);
+  color: var(--site-paper);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.product-button:hover {
+  background: var(--site-action-hover);
+}
+
+.product-button:focus-visible {
+  outline: 3px solid var(--site-input-border);
+  outline-offset: 3px;
+}
+
+.product-hero__seller {
+  margin: 0.6rem 0 0;
+  color: var(--site-body);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.product-hero__preview-link {
+  margin: 1.5rem 0 0;
+}
+
+.product-text-link:focus-visible {
+  outline: 3px solid var(--site-input-border);
+  outline-offset: 3px;
+}
+
+.product-text-link {
+  color: var(--site-action);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+.product-text-link:hover {
+  color: var(--site-action-hover);
+}
+
+.product-section {
+  padding: 4rem 0;
+}
+
+.product-proof-section {
+  border-bottom: 1px solid var(--site-divider);
+}
+
+.product-section--subtle {
+  background: var(--site-surface);
+}
+
+/* The proof section is the one wide container: its prose stays centered on
+   the shared text column while the screenshot fills the wide measure. */
+.product-proof {
+  width: var(--site-column-wide);
+}
+
+.product-proof__intro {
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.product-page h2,
+.product-page h3 {
+  margin: 0;
+  color: var(--site-ink);
+  font-weight: 800;
+}
+
+.product-page h2 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.product-page h3 {
+  font-size: 1.1rem;
+  line-height: 1.3;
+}
+
+.product-section-intro {
+  margin: 0.875rem 0 0;
+  color: var(--site-body);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.product-preview {
+  margin: 2rem 0 0;
+}
+
+.product-preview__frame {
+  overflow: hidden;
+  border: 1px solid var(--site-divider);
+  border-radius: 0.25rem;
+  background: var(--site-paper);
+}
+
+.product-preview__frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.product-preview figcaption {
+  margin-top: 0.75rem;
+  color: var(--site-body);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.product-facts {
+  margin: 1.75rem 0 0;
+  border-top: 1px solid var(--site-divider);
+}
+
+.product-facts > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.5fr) minmax(0, 1.5fr);
+  gap: 1.25rem;
+  padding: 0.95rem 0;
+  border-bottom: 1px solid var(--site-divider);
+}
+
+.product-facts dt {
+  color: var(--site-body);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.product-facts dd {
+  margin: 0;
+  color: var(--site-ink);
+}
+
+.product-faqs {
+  margin-top: 1.75rem;
+  border-top: 1px solid var(--site-divider);
+}
+
+.product-faq__item {
+  padding: 1.2rem 0;
+  border-bottom: 1px solid var(--site-divider);
+}
+
+.product-faq__item p {
+  margin: 0.65rem 0 0;
+  color: var(--site-body);
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .product-hero__inner {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+
+  .product-hero__value {
+    margin-top: 1.15rem;
+    font-size: 1.15rem;
+  }
+
+  .product-hero__definition {
+    font-size: 1rem;
+  }
+
+  .product-section {
+    padding: 3rem 0;
+  }
+
+  .product-facts > div {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+}
