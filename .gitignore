@@ -6,6 +6,8 @@
 
 # Testing
 /coverage
+/.playwright-cli/
+/output/playwright/
 
 # Build artifacts
 /dist/
@@ -28,3 +30,13 @@ yarn-error.log*
 
 # TypeScript
 *.tsbuildinfo
+
+# Codex local artifacts
+/.codex-artifacts/
+
+# Paid product files: never commit workbooks or delivery bundles, wherever they land
+*.xlsx
+*.xls
+*.xlsm
+*.numbers
+*.zip
