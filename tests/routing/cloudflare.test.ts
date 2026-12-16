@@ -96,8 +96,13 @@ describe('Cloudflare routing against the build', () => {
     expect(markdown.headers.get('Content-Type')).toBe('text/markdown; charset=utf-8')
     expect(markdown.headers.get('X-Robots-Tag')).toBe('noindex')
     for (const file of ['/llms.txt', '/llms-full.txt']) {
-      expect((await request(file)).headers.get('X-Robots-Tag'), file).toBe('noindex')
+      const response = await request(file)
+      expect(response.headers.get('X-Robots-Tag'), file).toBe('noindex')
+      expect(response.headers.get('Content-Type'), file).toBe('text/plain; charset=utf-8')
     }
+    expect((await request('/robots.txt')).headers.get('Content-Type')).toBe(
+      'text/plain; charset=utf-8'
+    )
     const json = await request('/park-day-playbook.json')
     expect(json.headers.get('X-Robots-Tag')).toBe('noindex')
     expect(json.headers.get('Access-Control-Allow-Origin')).toBe('*')

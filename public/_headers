@@ -14,8 +14,14 @@
   X-Robots-Tag: noindex
   Access-Control-Allow-Origin: *
 
+# Cloudflare sends text files without a charset, and these contain non-ASCII characters.
 /llms.txt
+  Content-Type: text/plain; charset=utf-8
   X-Robots-Tag: noindex
 
 /llms-full.txt
+  Content-Type: text/plain; charset=utf-8
   X-Robots-Tag: noindex
+
+/robots.txt
+  Content-Type: text/plain; charset=utf-8

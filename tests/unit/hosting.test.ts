@@ -42,6 +42,16 @@ describe('Cloudflare redirects', () => {
       }
     }
   })
+
+  it('labels every plain-text file as UTF-8, which Cloudflare does not do by default', () => {
+    const headersFile = readFileSync(path.join(root, 'public/_headers'), 'utf8')
+    for (const file of ['/llms.txt', '/llms-full.txt', '/robots.txt']) {
+      const block = headersFile
+        .split(/\n\s*\n/)
+        .find((rule) => rule.split('\n').some((line) => line.trim() === file))
+      expect(block, file).toContain('Content-Type: text/plain; charset=utf-8')
+    }
+  })
 })
 
 describe('Markdown negotiation', () => {
