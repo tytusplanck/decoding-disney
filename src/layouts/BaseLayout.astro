@@ -97,9 +97,9 @@ const ogImage = Astro.site ? new URL(rawOgImage, Astro.site).toString() : rawOgI
     <Analytics mode="production" />
     <SpeedInsights />
   </head>
-  <body class="min-h-screen">
+  <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
-    <div class="min-h-screen">
+    <div class="site-shell">
       {showHeader && <Header />}
       <slot />
     </div>
