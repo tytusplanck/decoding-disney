@@ -4,7 +4,7 @@ import DateFormatter from '../components/DateFormatter.astro'
 import { getPostPath, getPublishedPostsSorted } from '../lib/posts'
 import { PRODUCT, PRODUCT_ROUTE } from '../lib/product'
 import { buildHomePageJsonLd } from '../lib/seo'
-import { AUTHOR_NAME, SITE_DESCRIPTION, SITE_NAME, SITE_ORIGIN } from '../lib/site'
+import { AUTHOR_NAME, SITE_DESCRIPTION, SITE_NAME, SITE_ORIGIN, SITE_SUBJECTS } from '../lib/site'
 
 const posts = await getPublishedPostsSorted()
 const jsonLd = buildHomePageJsonLd(Astro.site?.toString() ?? SITE_ORIGIN)
@@ -17,7 +17,7 @@ const jsonLd = buildHomePageJsonLd(Astro.site?.toString() ?? SITE_ORIGIN)
       I’m {AUTHOR_NAME} and I made the <a href={PRODUCT_ROUTE}>{PRODUCT.name}</a>, a spreadsheet for
       planning Lightning Lanes at Walt Disney World loaded with all my expertise.
     </p>
-    <p>I also write about Walt Disney World, theme parks, and broader Disney topics!</p>
+    <p>I also write about {SITE_SUBJECTS}!</p>
 
     <section class="section" aria-labelledby="posts-title">
       <h2 id="posts-title">Posts</h2>

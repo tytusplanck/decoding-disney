@@ -20,14 +20,14 @@ import {
   PRODUCT_ROUTE,
   PRODUCT_SELLER_NOTE,
 } from '../../src/lib/product'
-import { INDEPENDENCE_NOTICE, SITE_NAME } from '../../src/lib/site'
+import { INDEPENDENCE_NOTICE, SITE_NAME, SITE_SUBJECTS } from '../../src/lib/site'
 
 const BANNED_COPY =
   /waitlist|launch list|join the list|ultimate guide|insider knowledge|magical experiences/i
 
 // Phrases that make a small personal site read as generated or inflated. They are checked on
-// the site's own pages and its header and footer, not inside posts. The home intro is Tytus's
-// own words and is left out; the rest of the home page is checked.
+// the site's own pages and its header and footer, not inside posts. Tytus's own words are left
+// out: the home intro, and SITE_SUBJECTS wherever it appears. Everything else is checked.
 const INFLATED_COPY =
   /methodology|grounded in|first-hand|clearly explained|resource|trusted|expert|comprehensive|everything you need|key takeaways|start here|on this page|newsletter|topics?\b|hub\b|unlock|seamless|elevate|stress-free/i
 
@@ -57,8 +57,8 @@ describe('rendered route smoke checks', () => {
 
   it('keeps the site’s own copy plain: no inflated or generated-sounding phrases', () => {
     for (const route of SITE_PAGES.filter((page) => page !== '/')) {
-      const html = readRoute(route)
-      expect(visibleText(mainHtml(html)), route).not.toMatch(INFLATED_COPY)
+      const text = visibleText(mainHtml(readRoute(route))).replaceAll(SITE_SUBJECTS, '')
+      expect(text, route).not.toMatch(INFLATED_COPY)
     }
     const homePosts = mainHtml(readRoute('/')).match(/<section\b[\s\S]*<\/section>/)?.[0] ?? ''
     expect(homePosts).toContain('Posts')
@@ -219,7 +219,9 @@ describe('rendered route smoke checks', () => {
     const html = readRoute('/about/')
     const text = visibleText(mainHtml(html))
     expect(h1Text(html)).toBe('About')
-    expect(text).toContain('I’m Tytus. I write about Walt Disney World trips with my son.')
+    expect(text).toContain(
+      'I’m Tytus. I write about Walt Disney World, theme parks, and broader Disney topics.'
+    )
     expect(text).toContain(
       'it’s the only thing this site sells. There are no ads or affiliate links.'
     )

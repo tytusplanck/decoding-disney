@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { PRODUCT, PRODUCT_ROUTE, PRODUCT_SELLER, isPurchasableOffer } from '../lib/product'
-import { ABOUT_ROUTE, AUTHOR_NAME, SITE_NAME, SITE_ORIGIN } from '../lib/site'
+import { ABOUT_ROUTE, AUTHOR_NAME, SITE_NAME, SITE_ORIGIN, SITE_SUBJECTS } from '../lib/site'
 import { buildAboutPageJsonLd, buildCanonicalUrl } from '../lib/seo'
 
 const siteOrigin = Astro.site?.toString() ?? SITE_ORIGIN
@@ -21,9 +21,8 @@ const price = isPurchasableOffer(PRODUCT.offer) ? `a ${PRODUCT.offer.price.displ
   <main id="main-content" class="container container--narrow page">
     <h1>About</h1>
     <p>
-      I’m {AUTHOR_NAME}. I write about Walt Disney World trips with my son. Each post shows the date
-      I wrote it. Disney changes things often, so check Disney’s own site for current rules before
-      you go.
+      I’m {AUTHOR_NAME}. I write about {SITE_SUBJECTS}. Each post shows the date I wrote it. Disney
+      changes things often, so check Disney’s own site for current rules before you go.
     </p>
     <p>
       I also made the <a href={PRODUCT_ROUTE}>{PRODUCT.name}</a>, {price}Excel spreadsheet for

@@ -102,6 +102,9 @@ describe('seo metadata regression checks', () => {
       findMetaContent(homeHtml, 'property', 'og:image')
     )
 
+    expect(findMetaContent(homeHtml, 'name', 'description')).toBe(
+      'Posts by Tytus about Walt Disney World, theme parks, and broader Disney topics, plus the Park Day Playbook, a Lightning Lane planning spreadsheet.'
+    )
     const website = findJsonLdNode(homeHtml, 'WebSite')
     expect(website?.name).toBe(SITE_NAME)
     expect(website?.url).toBe(`${SITE_ORIGIN}/`)

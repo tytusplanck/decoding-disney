@@ -25,6 +25,9 @@ describe('agent-readable surfaces', () => {
   it('publishes a short llms.txt: the product, the posts and About, with working links', () => {
     const llms = readDist('llms.txt')
     expect(llms.startsWith('# Decoding Disney\n\n> ')).toBe(true)
+    expect(llms).toContain(
+      '> A personal blog by Tytus about Walt Disney World, theme parks, and broader Disney topics.'
+    )
     expect(llms).toContain(INDEPENDENCE_NOTICE)
     expect(llms).toContain(`## ${PRODUCT.name}`)
     expect(llms).toContain(`${SITE_ORIGIN}${PRODUCT_ROUTE}`)

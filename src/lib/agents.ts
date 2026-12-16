@@ -14,12 +14,12 @@ import {
   LLMS_FULL_ROUTE,
   SITEMAP_ROUTE,
   SITE_NAME,
+  SITE_SUBJECTS,
   absoluteUrl,
   toIsoDate,
 } from './site'
 
-const SITE_SUMMARY =
-  'A personal blog by Tytus about Walt Disney World trips with a baby and toddler. The site sells one product, the Park Day Playbook.'
+const SITE_SUMMARY = `A personal blog by Tytus about ${SITE_SUBJECTS}. The site sells one product, the Park Day Playbook.`
 
 /** Make root-relative Markdown links absolute so the text stands alone outside the site. */
 function absolutizeMarkdownLinks(markdown: string): string {

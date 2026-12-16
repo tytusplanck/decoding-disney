@@ -1,7 +1,8 @@
 export const SITE_NAME = 'Decoding Disney'
 export const SITE_WORDMARK = 'Decoding Disney.'
-export const SITE_DESCRIPTION =
-  'Posts by Tytus about Walt Disney World with a baby and toddler, plus the Park Day Playbook, a Lightning Lane planning spreadsheet.'
+/** What Tytus writes about, in his words. Used on Home and About and in every site summary. */
+export const SITE_SUBJECTS = 'Walt Disney World, theme parks, and broader Disney topics'
+export const SITE_DESCRIPTION = `Posts by Tytus about ${SITE_SUBJECTS}, plus the Park Day Playbook, a Lightning Lane planning spreadsheet.`
 export const SITE_ORIGIN = 'https://decodingdisney.com'
 export const SITE_LANGUAGE = 'en-US'
 export const AUTHOR_NAME = 'Tytus'
