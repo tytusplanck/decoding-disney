@@ -16,7 +16,7 @@ export const GET: APIRoute = async () => {
   const posts = await getPublishedPostsSorted()
   const articleLines = posts.map(
     (post) =>
-      `- [${post.data.title}](${new URL(`/posts/${post.slug}/`, SITE_ORIGIN)}): ${post.data.excerpt}`
+      `- [${post.data.title}](${new URL(`/posts/${post.id}/`, SITE_ORIGIN)}): ${post.data.excerpt}`
   )
   const productStatus = isPurchasableOffer(PRODUCT.offer)
     ? `available as a ${PRODUCT.offer.price.display} digital download on Etsy (${PRODUCT.offer.checkoutUrl})`

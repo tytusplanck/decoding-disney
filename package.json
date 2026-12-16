@@ -1,7 +1,10 @@
 {
-  "name": "astro",
+  "name": "decoding-disney",
   "type": "module",
   "version": "0.0.1",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -27,14 +30,14 @@
     "precommit:check": "lint-staged"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.6.0",
+    "@astrojs/sitemap": "^3.7.8",
     "@vercel/analytics": "^1.5.0",
     "@vercel/speed-insights": "^1.2.0",
-    "astro": "^5.14.1"
+    "astro": "~7.3.8"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.4",
-    "@astrojs/rss": "^4.0.12",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/rss": "^4.0.20",
     "@typescript-eslint/eslint-plugin": "^8.54.0",
     "@typescript-eslint/parser": "^8.54.0",
     "astro-eslint-parser": "^1.2.2",
@@ -61,5 +64,6 @@
       "prettier --write",
       "markdownlint-cli2"
     ]
-  }
+  },
+  "private": true
 }

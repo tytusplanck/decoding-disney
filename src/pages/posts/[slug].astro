@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets'
+import { render } from 'astro:content'
 import DateFormatter from '../../components/DateFormatter.astro'
 import PostTitle from '../../components/PostTitle.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
@@ -23,7 +24,7 @@ if (!entry) {
   throw new Error('Post not found')
 }
 
-const { Content } = await entry.render()
+const { Content } = await render(entry)
 const { data } = entry
 const pageTitle = `${data.title} | ${SITE_NAME}`
 const siteOrigin = Astro.site?.toString() ?? SITE_ORIGIN

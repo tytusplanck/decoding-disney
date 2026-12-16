@@ -33,7 +33,7 @@ export async function getPublishedPostsSorted(): Promise<PostEntry[]> {
 
 export async function getPostStaticPathEntries(): Promise<PostStaticPathEntry[]> {
   const posts = await getPublishedPostsSorted()
-  return posts.map((entry) => ({ params: { slug: entry.slug }, props: { entry } }))
+  return posts.map((entry) => ({ params: { slug: entry.id }, props: { entry } }))
 }
 
 export async function getAllPostsSorted(): Promise<PostEntry[]> {
@@ -42,5 +42,5 @@ export async function getAllPostsSorted(): Promise<PostEntry[]> {
 
 export async function getPostBySlug(slug: string): Promise<PostEntry | undefined> {
   const posts = await getPublishedPostsSorted()
-  return posts.find((post) => post.slug === slug)
+  return posts.find((post) => post.id === slug)
 }

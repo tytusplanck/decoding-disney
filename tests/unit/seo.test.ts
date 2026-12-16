@@ -18,8 +18,7 @@ const defaults = {
 
 function makePost(data: Partial<PostEntry['data']> = {}): PostEntry {
   return {
-    id: 'test.md',
-    slug: 'test',
+    id: 'test',
     collection: 'posts',
     data: {
       title: 'Test post',

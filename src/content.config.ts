@@ -1,7 +1,14 @@
-import { defineCollection, z } from 'astro:content'
+import { defineCollection } from 'astro:content'
+import { glob } from 'astro/loaders'
+import { z } from 'astro/zod'
 
 const posts = defineCollection({
-  type: 'content',
+  // One folder per post: src/content/posts/<slug>/index.md, so the entry id is the slug.
+  loader: glob({
+    pattern: '*/index.md',
+    base: './src/content/posts',
+    generateId: ({ entry }) => entry.replace(/\/index\.md$/, ''),
+  }),
   schema: ({ image }) =>
     z
       .object({
@@ -25,7 +32,7 @@ const posts = defineCollection({
       .superRefine((data, ctx) => {
         if (data.coverImage && !data.coverImageAlt) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: 'coverImageAlt is required when coverImage is present',
             path: ['coverImageAlt'],
           })
@@ -33,7 +40,7 @@ const posts = defineCollection({
 
         if (data.coverImageAlt && !data.coverImage) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: 'coverImage is required when coverImageAlt is present',
             path: ['coverImage'],
           })
