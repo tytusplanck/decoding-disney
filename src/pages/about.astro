@@ -1,13 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
-import { PRODUCT, PRODUCT_ROUTE, PRODUCT_SELLER, isPurchasableOffer } from '../lib/product'
+import { PRODUCT, PRODUCT_ROUTE } from '../lib/product'
 import { ABOUT_ROUTE, AUTHOR_NAME, SITE_NAME, SITE_ORIGIN, SITE_SUBJECTS } from '../lib/site'
 import { buildAboutPageJsonLd, buildCanonicalUrl } from '../lib/seo'
 
 const siteOrigin = Astro.site?.toString() ?? SITE_ORIGIN
 const canonicalUrl = buildCanonicalUrl(ABOUT_ROUTE, siteOrigin)
 const jsonLd = buildAboutPageJsonLd(siteOrigin)
-const price = isPurchasableOffer(PRODUCT.offer) ? `a ${PRODUCT.offer.price.display} ` : 'an '
 ---
 
 <BaseLayout
@@ -21,18 +20,12 @@ const price = isPurchasableOffer(PRODUCT.offer) ? `a ${PRODUCT.offer.price.displ
   <main id="main-content" class="container container--narrow page">
     <h1>About</h1>
     <p>
-      I’m {AUTHOR_NAME}. I write about {SITE_SUBJECTS}. Each post shows the date I wrote it. Disney
-      changes things often, so check Disney’s own site for current rules before you go.
+      I’m {AUTHOR_NAME}. I write about {SITE_SUBJECTS}. My wife and I have been taking our son to
+      Walt Disney World since his first trip at nine months old.
     </p>
     <p>
-      I also made the <a href={PRODUCT_ROUTE}>{PRODUCT.name}</a>, {price}Excel spreadsheet for
-      planning Lightning Lanes. It’s sold on Etsy through the {PRODUCT_SELLER.name} shop, and it’s the
-      only thing this site sells. There are no ads or affiliate links.
+      I also made the <a href={PRODUCT_ROUTE}>{PRODUCT.name}</a>, a spreadsheet for planning
+      Lightning Lanes at Walt Disney World.
     </p>
-    <p>
-      Visits and page speed are measured with Vercel Web Analytics and Speed Insights, which don’t
-      use cookies.
-    </p>
-    <p>For help with a Playbook file, message the {PRODUCT_SELLER.name} shop on Etsy.</p>
   </main>
 </BaseLayout>

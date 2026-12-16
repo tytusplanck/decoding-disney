@@ -215,19 +215,20 @@ describe('rendered route smoke checks', () => {
     expect(html).toContain('aria-current="page"')
   })
 
-  it('renders the About page as plain statements of what the site is', () => {
+  it('renders the About page as a short introduction', () => {
     const html = readRoute('/about/')
-    const text = visibleText(mainHtml(html))
+    const main = mainHtml(html)
+    const text = visibleText(main)
     expect(h1Text(html)).toBe('About')
     expect(text).toContain(
       'I’m Tytus. I write about Walt Disney World, theme parks, and broader Disney topics.'
     )
-    expect(text).toContain(
-      'it’s the only thing this site sells. There are no ads or affiliate links.'
+    expect(main).toContain(`href="${PRODUCT_ROUTE}"`)
+    expect(main.match(/<p\b/g) ?? []).toHaveLength(2)
+    // An introduction, not a disclosure notice.
+    expect(text).not.toMatch(
+      /analytics|cookies|affiliate|\bads\b|Etsy|coming soon|official sources/i
     )
-    expect(text).toContain('Vercel Web Analytics')
-    expect(text).toContain('message the DecodingTheParks shop on Etsy')
-    expect(text).not.toMatch(/coming soon|not yet released|official sources/i)
   })
 
   it('renders the 404 page with one way home', () => {
