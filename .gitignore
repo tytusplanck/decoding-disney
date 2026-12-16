@@ -40,3 +40,7 @@ yarn-error.log*
 *.xlsm
 *.numbers
 *.zip
+
+# Cloudflare (local state and secrets)
+/.wrangler/
+.dev.vars*

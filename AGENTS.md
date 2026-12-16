@@ -18,8 +18,11 @@ Agent responsibilities:
 
 - Stack: Astro + TypeScript + plain CSS with design tokens (`src/styles/tokens.css`).
 - Content location: `src/content/posts/<slug>/index.md` with an optional colocated cover image.
-- Deployment: Vercel only (no GitHub Actions workflow is used).
-- Vercel build command: `npm run verify` (defined in `vercel.json`).
+- Deployment: moving from Vercel to Cloudflare Workers with static assets (no GitHub Actions
+  workflow is used). Until the DNS switch both hosts are configured: `vercel.json` for Vercel;
+  `wrangler.jsonc`, `public/_headers`, the build-generated `dist/_redirects` and `worker/index.ts`
+  for Cloudflare. Keep them in step; `tests/unit/hosting.test.ts` checks that they match.
+- Build command on both hosts: `npm run verify`. Cloudflare deploy command: `npx wrangler deploy`.
 
 ## Non-Negotiable Quality Rules
 
@@ -51,6 +54,8 @@ Use these files as single sources of truth:
 - `src/lib/product.ts`: Park Day Playbook facts, offer, edition date and FAQs.
 - `src/lib/agents.ts`: llms.txt, llms-full.txt, Markdown post copies and robots.txt.
 - `src/lib/pages.ts`: the registry of indexable pages that the sitemap is built from.
+- `src/lib/redirects.ts`: moved URLs and the Cloudflare `_redirects` file built from them.
+- `worker/index.ts`: Markdown answers on post pages for requests that prefer `text/markdown`.
 - `src/styles/tokens.css`: colors, type scale, spacing and radius (light and dark).
 - `src/content.config.ts`: content schema/frontmatter validation.
 - `tests/helpers/content.ts`: test-side content filesystem parsing helpers.
@@ -77,7 +82,8 @@ Use focused checks while iterating, then always run full `npm run verify`.
   `npm run test:seo && npm run test:artifacts`
 - Routing/content rendering changes (`src/lib/posts.ts`, `src/pages/**`):
   `npm run test:unit && npm run test:smoke && npm run test:links`
-- Redirects, headers or agent files (`vercel.json`, `src/lib/agents.ts`, `src/lib/product.ts`):
+- Redirects, headers, hosting or agent files (`vercel.json`, `wrangler.jsonc`, `public/_headers`,
+  `src/lib/redirects.ts`, `worker/`, `src/lib/agents.ts`, `src/lib/product.ts`):
   `npm run build && npm run test:routing && npm run test:agents`
 - Content schema/frontmatter changes (`src/content.config.ts`, post frontmatter):
   `npm run check && npm run test:unit`
@@ -112,7 +118,8 @@ Use focused checks while iterating, then always run full `npm run verify`.
 - `test:smoke`: rendered output smoke checks for home/posts/feed/sitemap/404.
 - `test:links`: internal link integrity checks against built HTML.
 - `test:seo`: metadata regressions for canonical tags, OG tags, JSON-LD, robots, and manifest.
-- `test:routing`: `vercel.json` redirects and headers, including every pre-redesign URL.
+- `test:routing`: redirects and headers on both hosts (`vercel.json`, and Cloudflare's rules run
+  in its local runtime), including every pre-redesign URL and Markdown negotiation.
 - `test:agents`: llms.txt, Markdown post copies, and identical product facts on every surface.
 
 ## Content Editing Rules
@@ -177,10 +184,11 @@ Before adding new dependencies:
 3. Avoid large toolchain additions unless needed for reliability.
 4. Document why a new dependency is necessary.
 
-## Vercel Expectations
+## Hosting Expectations
 
-- Vercel must stay aligned with local checks by using `npm run verify`.
-- If Vercel fails, agents should:
+- Vercel and Cloudflare Workers Builds must stay aligned with local checks by using
+  `npm run verify`.
+- If a host's build fails, agents should:
   1. Reproduce locally with `npm run verify`.
   2. Fix the issue in source (not by bypassing gates).
   3. Re-run `npm run verify` before handoff.

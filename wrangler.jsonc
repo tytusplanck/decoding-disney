@@ -1,0 +1,20 @@
+// Cloudflare Workers deployment. The site is static: `npm run build` writes dist/, and Cloudflare
+// serves it as static assets. public/_redirects and public/_headers hold the redirect and header
+// rules. The Worker in worker/index.ts runs only for post pages, to answer agents that ask for
+// Markdown. Build command: `npm run verify`. Deploy command: `npx wrangler deploy`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "decoding-disney",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/posts/*", "!/posts/*.md"],
+  },
+  // Served on the custom domains once DNS moves; the workers.dev address is for previews.
+  "workers_dev": true,
+  "preview_urls": true,
+}
