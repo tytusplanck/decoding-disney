@@ -26,7 +26,8 @@ const BANNED_COPY =
   /waitlist|launch list|join the list|ultimate guide|insider knowledge|magical experiences/i
 
 // Phrases that make a small personal site read as generated or inflated. They are checked on
-// the site's own pages (home, Playbook, About, 404) and its header and footer, not inside posts.
+// the site's own pages and its header and footer, not inside posts. The home intro is Tytus's
+// own words and is left out; the rest of the home page is checked.
 const INFLATED_COPY =
   /methodology|grounded in|first-hand|clearly explained|resource|trusted|expert|comprehensive|everything you need|key takeaways|start here|on this page|newsletter|topics?\b|hub\b|unlock|seamless|elevate|stress-free/i
 
@@ -55,10 +56,13 @@ describe('rendered route smoke checks', () => {
   })
 
   it('keeps the site’s own copy plain: no inflated or generated-sounding phrases', () => {
-    for (const route of SITE_PAGES) {
+    for (const route of SITE_PAGES.filter((page) => page !== '/')) {
       const html = readRoute(route)
       expect(visibleText(mainHtml(html)), route).not.toMatch(INFLATED_COPY)
     }
+    const homePosts = mainHtml(readRoute('/')).match(/<section\b[\s\S]*<\/section>/)?.[0] ?? ''
+    expect(homePosts).toContain('Posts')
+    expect(visibleText(homePosts)).not.toMatch(INFLATED_COPY)
     for (const file of listHtmlFiles()) {
       expect(chrome(readFileSync(file, 'utf8')), file).not.toMatch(INFLATED_COPY)
     }
@@ -86,13 +90,13 @@ describe('rendered route smoke checks', () => {
     }
   })
 
-  it('renders the home page: the Playbook sentence first, then every post', () => {
+  it('renders the home page: the intro first, then every post', () => {
     const html = readRoute('/')
     const main = mainHtml(html)
     const text = visibleText(main)
     expect(h1Text(html)).toBe(SITE_NAME)
     expect(text).toMatch(
-      /^Decoding Disney I’m Tytus\. I made the Park Day Playbook, a \$15 spreadsheet for planning Lightning Lanes at Walt Disney World\. I also write about Walt Disney World trips with my son\. Posts /
+      /^Decoding Disney I’m Tytus and I made the Park Day Playbook, a spreadsheet for planning Lightning Lanes at Walt Disney World loaded with all my expertise\. I also write about Walt Disney World, theme parks, and broader Disney topics! Posts /
     )
     expect(main).toContain(`href="${PRODUCT_ROUTE}"`)
     for (const post of getPublishedPosts()) {

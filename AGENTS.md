@@ -143,7 +143,8 @@ The site is a personal blog with one product. Its own copy must not claim more t
 - No pages, sections or labels for things that do not exist yet (newsletters, hubs, guides).
 - No summaries, takeaways, sales cards or related-post lists added around the owner's posts.
 - No marketing adjectives or claims about expertise, sources or methods the posts do not show.
-- `npm run test:smoke` fails on a list of inflated phrases; do not weaken that list.
+- `npm run test:smoke` fails on a list of inflated phrases; do not weaken that list. The home
+  intro is the owner's own words and is exempt; change it only when the owner asks.
 
 ## Publishing Behavior
 
