@@ -22,7 +22,7 @@
     { "path": "/posts/baby-swap", "status": 301, "location": "/posts/baby-swap/" },
     { "path": "/posts/best-stroller", "status": 301, "location": "/posts/best-stroller/" },
     { "path": "/posts/nine-months", "status": 301, "location": "/posts/nine-months/" },
-    { "path": "/posts/", "status": 301, "location": "/articles/" },
+    { "path": "/posts/", "status": 301, "location": "/" },
     { "path": "/feed.xml", "status": 200 },
     { "path": "/sitemap-index.xml", "status": 200 },
     { "path": "/sitemap-0.xml", "status": 200 },

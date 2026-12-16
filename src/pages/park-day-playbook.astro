@@ -1,40 +1,31 @@
 ---
 import { Image, getImage } from 'astro:assets'
-import EditionStamp from '../components/EditionStamp.astro'
-import TodoNote from '../components/TodoNote.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
-// Stable replacement point: swap only this QA-approved export after final workbook review.
+// The MY PARK DAY screenshot from the released workbook; see docs/image-provenance.md.
 import workbookPreview from '../assets/product/my-park-day-preview.png'
 import {
   PRODUCT,
   PRODUCT_DESCRIPTION,
   PRODUCT_FAQS,
-  PRODUCT_GUIDANCE_STEPS,
   PRODUCT_HERO_DEFINITION,
-  PRODUCT_MARKDOWN_ROUTE,
   PRODUCT_META_TITLE,
   PRODUCT_ROUTE,
   PRODUCT_SELLER_NOTE,
   PRODUCT_SOCIAL_IMAGE,
-  PRODUCT_VALUE,
   getProductFactRows,
   getProductPrimaryCta,
-  isPurchasableOffer,
 } from '../lib/product'
 import { buildCanonicalUrl, buildProductPageJsonLd } from '../lib/seo'
-import { ABOUT_ROUTE, AUTHOR_DESCRIPTION, SITE_ORIGIN } from '../lib/site'
+import { SITE_ORIGIN } from '../lib/site'
 
 const siteOrigin = Astro.site?.toString() ?? SITE_ORIGIN
 const canonicalUrl = buildCanonicalUrl(PRODUCT_ROUTE, siteOrigin)
 const socialImageUrl = new URL(PRODUCT_SOCIAL_IMAGE.path, siteOrigin).toString()
 const screenshot = await getImage({ src: workbookPreview, width: 1200 })
 const screenshotUrl = new URL(screenshot.src, siteOrigin).toString()
-const jsonLd = buildProductPageJsonLd(PRODUCT, PRODUCT_FAQS, canonicalUrl, socialImageUrl, [
-  screenshotUrl,
-])
+const jsonLd = buildProductPageJsonLd(PRODUCT, canonicalUrl, socialImageUrl, [screenshotUrl])
 const primaryCta = getProductPrimaryCta(PRODUCT)
-const { included, purchase } = getProductFactRows()
-const price = isPurchasableOffer(PRODUCT.offer) ? PRODUCT.offer.price.display : null
+const details = getProductFactRows()
 ---
 
 <BaseLayout
@@ -45,117 +36,47 @@ const price = isPurchasableOffer(PRODUCT.offer) ? PRODUCT.offer.price.display : 
   ogImageWidth={PRODUCT_SOCIAL_IMAGE.width}
   ogImageHeight={PRODUCT_SOCIAL_IMAGE.height}
   ogImageAlt={PRODUCT_SOCIAL_IMAGE.alt}
-  markdownPath={PRODUCT_MARKDOWN_ROUTE}
   jsonLd={jsonLd}
   activePage="playbook"
-  hideFooterPlaybook
 >
-  <main id="main-content" class="container product">
-    <section class="product-hero" aria-labelledby="product-title">
-      <div class="product-hero__text">
-        <h1 id="product-title">{PRODUCT.name}</h1>
-        <p class="lede">{PRODUCT_VALUE}</p>
-        <p>{PRODUCT_HERO_DEFINITION}</p>
-        <p>
-          <a class="product-text-link arrow-link" href="#proof">See the current park-day layout</a>
-        </p>
-      </div>
-    </section>
+  <main id="main-content" class="container container--narrow page product">
+    <h1>{PRODUCT.name}</h1>
+    <p class="lede">{PRODUCT_HERO_DEFINITION}</p>
     {
       primaryCta && (
-        <div class="product-buy" aria-label="Buy the Park Day Playbook" role="group">
-          <p class="product-buy__price">
-            {price}
-            <span>{PRODUCT.format} · instant download</span>
-          </p>
-          <a class="button product-button" href={primaryCta.href}>
+        <div class="product-buy">
+          <a class="button" href={primaryCta.href}>
             {primaryCta.label}
           </a>
-          <p class="product-buy__seller">{PRODUCT_SELLER_NOTE}</p>
-          <p>
-            <EditionStamp />
-          </p>
+          <p class="meta">{PRODUCT_SELLER_NOTE}</p>
         </div>
       )
     }
 
-    <section class="section" id="proof" aria-labelledby="proof-title">
-      <h2 id="proof-title">See the current park-day layout</h2>
-      <p class="section-intro">
+    <section class="section" aria-labelledby="screenshot-title">
+      <h2 id="screenshot-title">Screenshot</h2>
+      <p>
         Choose a touring setup and optional must-do. The playbook adjusts the advance plan and shows
         what to target next.
       </p>
       <figure class="product-shot">
-        <div class="product-shot__frame">
-          <!--
-            Current shipped screenshot:
-            - Magic Kingdom — Rope dropping
-            - Optional priority: Magic Kingdom — Jungle Cruise
-            - Jungle Cruise replaces Big Thunder Mountain Railroad in advance
-          -->
-          <Image
-            src={workbookPreview}
-            alt={PRODUCT.workbookPreview.alt}
-            widths={[390, 520, 680, 860, 1100]}
-            sizes="(min-width: 60rem) 43rem, calc(100vw - 2rem)"
-            loading="eager"
-            decoding="async"
-          />
-        </div>
+        <Image
+          src={workbookPreview}
+          alt={PRODUCT.workbookPreview.alt}
+          widths={[390, 520, 680, 860, 1100]}
+          sizes="(min-width: 48rem) 44rem, calc(100vw - 2rem)"
+          loading="eager"
+          decoding="async"
+        />
         <figcaption>{PRODUCT.workbookPreview.caption}</figcaption>
       </figure>
-      <TodoNote
-        items={[
-          'Add a screenshot of the LIGHTNING LANE PLAYBOOK sheet with a caption, exported from the released workbook.',
-        ]}
-      />
     </section>
 
-    <section class="section" aria-labelledby="flow-title">
-      <h2 id="flow-title">How it fits your day</h2>
-      <ol class="product-flow" role="list">
-        {
-          PRODUCT_GUIDANCE_STEPS.map((step, index) => (
-            <li>
-              <span class="product-flow__number" aria-hidden="true">
-                {index + 1}
-              </span>
-              {step}
-            </li>
-          ))
-        }
-      </ol>
-    </section>
-
-    <section class="section" aria-labelledby="included-title">
-      <h2 id="included-title">What’s included</h2>
+    <section class="section" aria-labelledby="details-title">
+      <h2 id="details-title">Details</h2>
       <dl class="product-facts">
         {
-          included.map(([label, value]) => (
-            <div>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))
-        }
-      </dl>
-      <TodoNote
-        items={[
-          'Write “Who it’s for” and “Who it isn’t for” in your voice. It appears here once written.',
-        ]}
-      />
-    </section>
-
-    <section class="section" aria-labelledby="limits-title">
-      <h2 id="limits-title">What it doesn’t do</h2>
-      <p>{PRODUCT.limits}</p>
-    </section>
-
-    <section class="section" aria-labelledby="purchase-title">
-      <h2 id="purchase-title">Delivery, refunds, updates and support</h2>
-      <dl class="product-facts">
-        {
-          purchase.map(([label, value]) => (
+          details.map(([label, value]) => (
             <div>
               <dt>{label}</dt>
               <dd>{value}</dd>
@@ -165,175 +86,44 @@ const price = isPurchasableOffer(PRODUCT.offer) ? PRODUCT.offer.price.display : 
       </dl>
     </section>
 
-    <section class="section" aria-labelledby="before-title">
-      <h2 id="before-title">Before you buy</h2>
-      <div class="product-faqs">
-        {
-          PRODUCT_FAQS.map((faq) => (
-            <div class="product-faq__item">
-              <h3>{faq.question}</h3>
-              <p>{faq.answer}</p>
-            </div>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="section product-end" aria-labelledby="author-title">
-      <h2 id="author-title">Who makes it</h2>
-      <p>{AUTHOR_DESCRIPTION} <a href={ABOUT_ROUTE}>How I work</a>.</p>
+    <section class="section" aria-labelledby="questions-title">
+      <h2 id="questions-title">Questions</h2>
       {
-        primaryCta && (
-          <p class="product-end__buy">
-            <a class="button button--outline" href={primaryCta.href}>
-              {primaryCta.label}
-            </a>
-            <span class="meta">{PRODUCT_SELLER_NOTE}</span>
-          </p>
-        )
+        PRODUCT_FAQS.map((faq) => (
+          <>
+            <h3>{faq.question}</h3>
+            <p>{faq.answer}</p>
+          </>
+        ))
       }
     </section>
   </main>
 </BaseLayout>
 
 <style>
-  .product {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    column-gap: var(--space-12);
-    align-items: start;
-    padding-bottom: var(--space-16);
-  }
-
-  .product > * {
-    min-width: 0;
-    max-width: var(--measure);
-  }
-
-  .product-hero {
-    padding-top: var(--space-10);
-  }
-
-  .product-hero__text {
-    display: grid;
-    gap: var(--space-4);
-  }
-
   .product-buy {
     display: grid;
-    gap: var(--space-3);
-    margin-top: var(--space-8);
-    padding: var(--space-5);
-    border: 1px solid var(--color-line);
-    border-left: var(--rule) solid var(--color-action);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-  }
-
-  .product-buy__price {
-    display: grid;
-    color: var(--color-ink);
-    font-size: var(--text-2xl);
-    font-weight: var(--weight-heavy);
-    line-height: var(--leading-tight);
-  }
-
-  .product-buy__price span {
-    margin-top: var(--space-1);
-    color: var(--color-muted);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-medium);
-  }
-
-  .product-buy__seller {
-    color: var(--color-text);
-    font-size: var(--text-sm);
-  }
-
-  .product-button {
-    width: 100%;
-  }
-
-  /* Desktop: the buy box stays beside the page as you read. */
-  @media (min-width: 64rem) {
-    .product {
-      grid-template-columns: minmax(0, var(--measure)) 20rem;
-      justify-content: space-between;
-    }
-
-    .product-buy {
-      position: sticky;
-      top: var(--space-6);
-      grid-column: 2;
-      grid-row: 1 / span 9;
-      margin-top: var(--space-10);
-    }
-  }
-
-  .section-intro {
-    max-width: var(--measure);
-    margin-bottom: var(--space-6);
+    justify-items: start;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
   }
 
   .product-shot {
-    max-width: 43rem;
-  }
-
-  .product-shot__frame {
-    overflow: hidden;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius);
-    background: #fff;
-    box-shadow: var(--shadow-device);
+    margin-top: var(--space-4);
   }
 
   .product-shot img {
     width: 100%;
+    border: 1px solid var(--color-line);
   }
 
   .product-shot figcaption {
-    margin-top: var(--space-3);
+    margin-top: var(--space-2);
     color: var(--color-muted);
     font-size: var(--text-sm);
   }
 
-  .product-flow {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: var(--space-3);
-    max-width: var(--measure);
-    list-style: none;
-    counter-reset: none;
-  }
-
-  .product-flow li {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    min-height: var(--target);
-    padding: var(--space-3);
-    border: 1px solid var(--color-selection-line);
-    border-radius: var(--radius);
-    background: var(--color-selection);
-    color: var(--color-ink);
-    font-weight: var(--weight-bold);
-  }
-
-  .product-flow__number {
-    display: inline-grid;
-    place-items: center;
-    flex: none;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 50%;
-    background: var(--color-action);
-    color: var(--color-on-action);
-    font-size: var(--text-sm);
-  }
-
   .product-facts {
-    display: grid;
-    max-width: var(--measure);
     border-top: 1px solid var(--color-line);
   }
 
@@ -346,7 +136,7 @@ const price = isPurchasableOffer(PRODUCT.offer) ? PRODUCT.offer.price.display : 
 
   @media (min-width: 40rem) {
     .product-facts div {
-      grid-template-columns: 9rem 1fr;
+      grid-template-columns: 7rem 1fr;
       gap: var(--space-4);
     }
   }
@@ -356,25 +146,8 @@ const price = isPurchasableOffer(PRODUCT.offer) ? PRODUCT.offer.price.display : 
     font-weight: var(--weight-bold);
   }
 
-  .product-faqs {
-    display: grid;
-    gap: var(--space-6);
-    max-width: var(--measure);
-  }
-
-  .product-faq__item h3 {
-    margin-bottom: var(--space-2);
-  }
-
-  .product-end p {
-    max-width: var(--measure);
-  }
-
-  .product-end__buy {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-3) var(--space-4);
+  .product h3 {
     margin-top: var(--space-6);
+    margin-bottom: var(--space-2);
   }
 </style>

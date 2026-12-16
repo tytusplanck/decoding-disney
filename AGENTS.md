@@ -17,8 +17,7 @@ Agent responsibilities:
 ## Project Context
 
 - Stack: Astro + TypeScript + plain CSS with design tokens (`src/styles/tokens.css`).
-- Content location: `src/content/posts/<slug>/index.md` with an optional colocated cover image;
-  topic hubs in `src/content/topics/<topic>.md`.
+- Content location: `src/content/posts/<slug>/index.md` with an optional colocated cover image.
 - Deployment: Vercel only (no GitHub Actions workflow is used).
 - Vercel build command: `npm run verify` (defined in `vercel.json`).
 
@@ -49,11 +48,10 @@ Use these files as single sources of truth:
 - `src/lib/site.ts`: site identity + default metadata constants.
 - `src/lib/seo.ts`: canonical URL, OG metadata, and JSON-LD derivation.
 - `src/lib/posts.ts`: post retrieval, draft filtering, sorting, static-path data.
-- `src/lib/topics.ts`: topic hubs and draft-hub visibility.
 - `src/lib/product.ts`: Park Day Playbook facts, offer, edition date and FAQs.
-- `src/lib/agents.ts`: llms.txt, llms-full.txt, Markdown twins and robots.txt.
+- `src/lib/agents.ts`: llms.txt, llms-full.txt, Markdown post copies and robots.txt.
 - `src/lib/pages.ts`: the registry of indexable pages that the sitemap is built from.
-- `src/styles/tokens.css`: colors, type scale, spacing, radius and shadows (light and dark).
+- `src/styles/tokens.css`: colors, type scale, spacing and radius (light and dark).
 - `src/content.config.ts`: content schema/frontmatter validation.
 - `tests/helpers/content.ts`: test-side content filesystem parsing helpers.
 
@@ -115,7 +113,7 @@ Use focused checks while iterating, then always run full `npm run verify`.
 - `test:links`: internal link integrity checks against built HTML.
 - `test:seo`: metadata regressions for canonical tags, OG tags, JSON-LD, robots, and manifest.
 - `test:routing`: `vercel.json` redirects and headers, including every pre-redesign URL.
-- `test:agents`: llms.txt, Markdown twins, and identical product facts on every surface.
+- `test:agents`: llms.txt, Markdown post copies, and identical product facts on every surface.
 
 ## Content Editing Rules
 
@@ -126,26 +124,30 @@ When editing posts, agents must preserve schema validity:
   - `excerpt`
   - `date`
   - `author.name`
-  - `topic` (a file name in `src/content/topics/`)
 - Optional but supported frontmatter:
   - `coverImage` (colocated image path) and `coverImageAlt` (required together; alt must be nonempty and specific)
   - `updatedDate`
   - `draft`
   - `keywords`
   - `ogImage.url` (+ optional `width` and `height`)
-  - `takeaways` (1–5 sentences; drafted from the author's own words and approved by the owner)
-  - `playbook` (`end`, `inline` or `none`)
 - Keep slug folder structure consistent.
 - Do not require a cover image in each post folder. If a cover is present, colocate the file with the post and set both `coverImage` and meaningful `coverImageAlt`.
 - Start post section headings at `##` (do not jump from title directly to `###`).
 
 If content changes were not requested, do not rewrite article voice or messaging.
 
+## Site Copy Rules
+
+The site is a personal blog with one product. Its own copy must not claim more than that:
+
+- No pages, sections or labels for things that do not exist yet (newsletters, hubs, guides).
+- No summaries, takeaways, sales cards or related-post lists added around the owner's posts.
+- No marketing adjectives or claims about expertise, sources or methods the posts do not show.
+- `npm run test:smoke` fails on a list of inflated phrases; do not weaken that list.
+
 ## Publishing Behavior
 
 - Posts with `draft: true` must never appear in generated routes, feed, or sitemap.
-- Topic hubs with `draft: true` must never appear in a production build, sitemap, or llms.txt.
-- TODO notes (`TodoNote`, topic `todo` lists) render in `npm run dev` only.
 - Agents must treat draft leakage as a blocking defect.
 - Home/share fallback OG image is `/og/default-og.png`; do not point OG defaults to favicon assets.
 

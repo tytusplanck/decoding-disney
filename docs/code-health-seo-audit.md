@@ -41,23 +41,19 @@ not invent metadata.
 | Site identity, author, routes, default OG constants | `src/lib/site.ts`              |
 | Canonical URLs, Open Graph derivation, JSON-LD      | `src/lib/seo.ts`               |
 | Post retrieval and draft filtering                  | `src/lib/posts.ts`             |
-| Topic hubs and draft hubs                           | `src/lib/topics.ts`            |
 | Product facts, offer, edition, FAQ, social image    | `src/lib/product.ts`           |
-| llms.txt, Markdown twins, robots.txt                | `src/lib/agents.ts`            |
+| llms.txt, Markdown post copies, robots.txt          | `src/lib/agents.ts`            |
 | Sitemap page registry                               | `src/lib/pages.ts`             |
 | Content schema                                      | `src/content.config.ts`        |
 | HTML meta tags                                      | `src/layouts/BaseLayout.astro` |
 
 Current JSON-LD by route:
 
-- Home: `WebSite` and `Person`.
+- Home: `WebSite`.
 - About: `AboutPage` and `Person`.
-- Articles: `BlogPosting` (with `datePublished` and `dateModified`) and
-  `BreadcrumbList`.
-- Topic hubs and the articles index: `CollectionPage` and `BreadcrumbList`.
+- Posts: `BlogPosting` (with `datePublished` and `dateModified`).
 - Park Day Playbook (`/park-day-playbook/`): `Product` with an `Offer` (15 USD,
-  Etsy listing URL) and `FAQPage` for the questions shown on the page. No review
-  or rating nodes.
+  Etsy listing URL). No review, rating or FAQ nodes.
 
 Discovery files:
 
@@ -65,9 +61,8 @@ Discovery files:
   `lastmod` date.
 - `/feed.xml` includes published posts (title, excerpt, date, link; no cover
   enclosure).
-- `/llms.txt`, `/llms-full.txt`, a Markdown twin of each article
-  (`/posts/<slug>.md`), and `/park-day-playbook.md` and `.json` are retrieval
-  aids. Visible pages, structured data, the sitemap, and RSS remain canonical.
+- `/llms.txt`, `/llms-full.txt`, a Markdown copy of each post
+  (`/posts/<slug>.md`), and `/park-day-playbook.json` are retrieval aids. Visible pages, structured data, the sitemap, and RSS remain canonical.
 
 Draft posts are excluded from routes, the feed, and the sitemap.
 

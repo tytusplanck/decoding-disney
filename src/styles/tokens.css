@@ -1,5 +1,5 @@
 /*
- * Design tokens: the only place colors, type, spacing, radius and shadows are defined.
+ * Design tokens: the only place colors, type, spacing and radius are defined.
  * Light values are the brand system in docs/brand-system.md; dark values pass WCAG AA on --color-paper.
  */
 :root {
@@ -15,8 +15,6 @@
   --color-action: #1e3a8a;
   --color-action-hover: #172554;
   --color-on-action: #ffffff;
-  --color-selection: #eff6ff;
-  --color-selection-line: #93c5fd;
   --color-warning-surface: #fef3c7;
   --color-warning-text: #92400e;
   --color-success-surface: #ecfdf5;
@@ -57,8 +55,6 @@
 
   /* Shape */
   --radius: 4px;
-  --rule: 3px; /* the recommendation rule, shared with the workbook */
-  --shadow-device: 0 1px 2px rgb(17 24 39 / 0.06), 0 8px 24px rgb(17 24 39 / 0.08);
 
   /* Layout */
   --measure: 44rem;
@@ -81,14 +77,11 @@
     --color-action: #a5bfff;
     --color-action-hover: #c9d8ff;
     --color-on-action: #0f1115;
-    --color-selection: #16213a;
-    --color-selection-line: #3b5aa8;
     --color-warning-surface: #3a2a10;
     --color-warning-text: #fcd9a0;
     --color-success-surface: #0f2a20;
     --color-success-text: #9be3c3;
     --color-focus: #a5bfff;
-    --shadow-device: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
   }
 }
 

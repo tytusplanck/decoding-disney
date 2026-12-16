@@ -40,19 +40,6 @@ export async function getPostBySlug(slug: string): Promise<PostEntry | undefined
   return posts.find((post) => post.id === slug)
 }
 
-export async function getPostsByTopic(topicId: string): Promise<PostEntry[]> {
-  const posts = await getPublishedPostsSorted()
-  return posts.filter((post) => post.data.topic.id === topicId)
-}
-
-/** Newest posts from the same topic first, then the newest posts from elsewhere. */
-export async function getRelatedPosts(post: PostEntry, limit = 3): Promise<PostEntry[]> {
-  const others = (await getPublishedPostsSorted()).filter((candidate) => candidate.id !== post.id)
-  const sameTopic = others.filter((candidate) => candidate.data.topic.id === post.data.topic.id)
-  const rest = others.filter((candidate) => candidate.data.topic.id !== post.data.topic.id)
-  return [...sameTopic, ...rest].slice(0, limit)
-}
-
 export async function getLatestPostDate(posts?: PostEntry[]): Promise<Date | undefined> {
   const list = posts ?? (await getPublishedPostsSorted())
   return list

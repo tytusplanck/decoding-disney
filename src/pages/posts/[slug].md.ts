@@ -6,9 +6,9 @@ export async function getStaticPaths() {
   return getPostStaticPathEntries()
 }
 
-export const GET: APIRoute = async ({ props }) => {
+export const GET: APIRoute = ({ props }) => {
   const { entry } = props as { entry: PostEntry }
-  return new Response(await buildPostMarkdown(entry), {
+  return new Response(buildPostMarkdown(entry), {
     headers: { 'Content-Type': 'text/markdown; charset=utf-8' },
   })
 }

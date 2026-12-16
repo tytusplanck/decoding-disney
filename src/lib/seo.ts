@@ -1,14 +1,7 @@
 import { getPostExcerpt, getPostModifiedDate, type PostEntry } from './post-meta'
-import {
-  PRODUCT_BRAND,
-  PRODUCT_SELLER,
-  isPurchasableOffer,
-  type ProductConfig,
-  type ProductFaq,
-} from './product'
+import { PRODUCT_BRAND, PRODUCT_SELLER, isPurchasableOffer, type ProductConfig } from './product'
 import {
   ABOUT_ROUTE,
-  AUTHOR_DESCRIPTION,
   AUTHOR_NAME,
   AUTHOR_SAME_AS,
   DEFAULT_OG_IMAGE_ALT,
@@ -38,11 +31,6 @@ export type JsonLdNode = Record<string, unknown>
 export interface JsonLdGraph {
   '@context': 'https://schema.org'
   '@graph': JsonLdNode[]
-}
-
-export interface BreadcrumbItem {
-  name: string
-  path: string
 }
 
 function buildAbsoluteUrl(pathname: string, siteOrigin: string): string {
@@ -83,7 +71,6 @@ function authorReference(siteOrigin: string) {
 function personNode(siteOrigin: string): JsonLdNode {
   return {
     ...authorReference(siteOrigin),
-    description: AUTHOR_DESCRIPTION,
     ...(AUTHOR_SAME_AS.length ? { sameAs: [...AUTHOR_SAME_AS] } : {}),
   }
 }
@@ -97,7 +84,6 @@ function websiteNode(siteOrigin: string): JsonLdNode {
     url: homeUrl,
     description: SITE_DESCRIPTION,
     inLanguage: SITE_LANGUAGE,
-    publisher: { '@id': authorId(siteOrigin) },
   }
 }
 
@@ -141,27 +127,10 @@ export function buildPostOpenGraph(
   }
 }
 
-/** schema.org BreadcrumbList; the visible breadcrumb trail must use the same items. */
-export function buildBreadcrumbListNode(
-  items: readonly BreadcrumbItem[],
-  siteOrigin: string
-): JsonLdNode {
-  return {
-    '@type': 'BreadcrumbList',
-    itemListElement: items.map((item, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: item.name,
-      item: buildCanonicalUrl(item.path, siteOrigin),
-    })),
-  }
-}
-
 export function buildArticleJsonLd(
   post: PostEntry,
   canonicalUrl: string,
-  ogImageUrl: string,
-  options: { section?: string } = {}
+  ogImageUrl: string
 ): JsonLdNode {
   const siteOrigin = new URL(canonicalUrl).origin
   return {
@@ -175,30 +144,21 @@ export function buildArticleJsonLd(
     url: canonicalUrl,
     mainEntityOfPage: canonicalUrl,
     inLanguage: SITE_LANGUAGE,
-    ...(options.section ? { articleSection: options.section } : {}),
     ...(post.data.keywords?.length ? { keywords: post.data.keywords.join(', ') } : {}),
     author: authorReference(siteOrigin),
-    publisher: { '@id': authorId(siteOrigin) },
-    isPartOf: { '@id': websiteId(siteOrigin) },
   }
 }
 
 export function buildPostPageJsonLd(
   post: PostEntry,
   canonicalUrl: string,
-  ogImageUrl: string,
-  breadcrumbs: readonly BreadcrumbItem[],
-  section?: string
+  ogImageUrl: string
 ): JsonLdGraph {
-  const siteOrigin = new URL(canonicalUrl).origin
-  return graph([
-    buildArticleJsonLd(post, canonicalUrl, ogImageUrl, { section }),
-    buildBreadcrumbListNode(breadcrumbs, siteOrigin),
-  ])
+  return graph([buildArticleJsonLd(post, canonicalUrl, ogImageUrl)])
 }
 
 export function buildHomePageJsonLd(siteOrigin: string): JsonLdGraph {
-  return graph([websiteNode(siteOrigin), personNode(siteOrigin)])
+  return graph([websiteNode(siteOrigin)])
 }
 
 export function buildAboutPageJsonLd(siteOrigin: string): JsonLdGraph {
@@ -211,49 +171,13 @@ export function buildAboutPageJsonLd(siteOrigin: string): JsonLdGraph {
       name: `About ${SITE_NAME}`,
       url: aboutUrl,
       mainEntity: authorId(siteOrigin),
-      isPartOf: { '@id': websiteId(siteOrigin) },
     },
     personNode(siteOrigin),
   ])
 }
 
-export function buildCollectionPageJsonLd(input: {
-  name: string
-  description: string
-  canonicalUrl: string
-  items: readonly { name: string; path: string }[]
-  breadcrumbs?: readonly BreadcrumbItem[]
-}): JsonLdGraph {
-  const siteOrigin = new URL(input.canonicalUrl).origin
-  const nodes: JsonLdNode[] = [
-    {
-      '@type': 'CollectionPage',
-      '@id': `${input.canonicalUrl}#page`,
-      name: input.name,
-      description: input.description,
-      url: input.canonicalUrl,
-      inLanguage: SITE_LANGUAGE,
-      isPartOf: { '@id': websiteId(siteOrigin) },
-      mainEntity: {
-        '@type': 'ItemList',
-        itemListElement: input.items.map((item, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          name: item.name,
-          url: buildCanonicalUrl(item.path, siteOrigin),
-        })),
-      },
-    },
-  ]
-  if (input.breadcrumbs?.length) {
-    nodes.push(buildBreadcrumbListNode(input.breadcrumbs, siteOrigin))
-  }
-  return graph(nodes)
-}
-
 export function buildProductPageJsonLd(
   product: ProductConfig,
-  faqs: readonly ProductFaq[],
   canonicalUrl: string,
   socialImageUrl: string,
   screenshotUrls: readonly string[] = []
@@ -287,21 +211,7 @@ export function buildProductPageJsonLd(
     }
   }
 
-  return graph([
-    productNode,
-    {
-      '@type': 'FAQPage',
-      '@id': `${canonicalUrl}#faq`,
-      mainEntity: faqs.map((faq) => ({
-        '@type': 'Question',
-        name: faq.question,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: faq.answer,
-        },
-      })),
-    },
-  ])
+  return graph([productNode])
 }
 
 /** Serialize JSON-LD for an inline script without letting content close the script element. */

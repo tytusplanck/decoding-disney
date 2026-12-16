@@ -1,179 +1,78 @@
-// Plain-text surfaces for search engines and AI agents: Markdown twins, llms.txt, robots.txt.
-// Everything here derives from the owner modules, so the facts match the HTML pages.
-import {
-  getPostExcerpt,
-  getPostMarkdownPath,
-  getPostPath,
-  getPublishedPostsSorted,
-  type PostEntry,
-} from './posts'
+// Plain-text files for search engines and AI agents: llms.txt, llms-full.txt, the Markdown copy
+// of each post, and robots.txt. Facts come from the owner modules, so they match the HTML pages.
+import { getPostMarkdownPath, getPostPath, getPublishedPostsSorted, type PostEntry } from './posts'
 import {
   PRODUCT,
   PRODUCT_EDITION_LABEL,
-  PRODUCT_FAQS,
-  PRODUCT_HERO_DEFINITION,
   PRODUCT_JSON_ROUTE,
-  PRODUCT_MARKDOWN_ROUTE,
-  PRODUCT_BRAND,
   PRODUCT_ROUTE,
-  PRODUCT_SELLER_NOTE,
-  PRODUCT_TAGLINE,
-  PRODUCT_VALUE,
-  getProductFactRows,
-  getProductPrimaryCta,
   isPurchasableOffer,
 } from './product'
 import {
   ABOUT_ROUTE,
-  AUTHOR_NAME,
-  DISCLOSURES_ROUTE,
-  FEED_ROUTE,
   INDEPENDENCE_NOTICE,
   LLMS_FULL_ROUTE,
   SITEMAP_ROUTE,
-  SITE_DESCRIPTION,
   SITE_NAME,
-  START_ROUTE,
   absoluteUrl,
   toIsoDate,
 } from './site'
-import { getPostTopic, getTopicPath, getVisibleTopicsWithPosts } from './topics'
+
+const SITE_SUMMARY =
+  'A personal blog by Tytus about Walt Disney World trips with a baby and toddler. The site sells one product, the Park Day Playbook.'
 
 /** Make root-relative Markdown links absolute so the text stands alone outside the site. */
 function absolutizeMarkdownLinks(markdown: string): string {
   return markdown.replace(/\]\(\/(?!\/)/g, `](${absoluteUrl('/')}`)
 }
 
-function productBuyLine(): string | null {
-  const cta = getProductPrimaryCta(PRODUCT)
-  return cta ? `[${cta.label}](${cta.href}). ${PRODUCT_SELLER_NOTE}` : null
+function productSummary(): string {
+  const price = isPurchasableOffer(PRODUCT.offer)
+    ? ` ${PRODUCT.offer.price.display} on Etsy, sold by the DecodingTheParks shop.`
+    : ''
+  return `${PRODUCT.format} for planning Lightning Lanes at the four Walt Disney World parks.${price} ${PRODUCT_EDITION_LABEL}. ${PRODUCT.limits}`
 }
 
-export function buildProductCardMarkdown(): string {
-  const price = isPurchasableOffer(PRODUCT.offer) ? ` ${PRODUCT.offer.price.display}.` : ''
-  return `**${PRODUCT.name}** from ${SITE_NAME}: ${PRODUCT_TAGLINE}${price} ${PRODUCT_EDITION_LABEL}. Details: ${absoluteUrl(PRODUCT_ROUTE)}`
-}
-
-export async function buildPostMarkdown(post: PostEntry): Promise<string> {
-  const topic = await getPostTopic(post)
-  const meta = [
-    `- Author: [${post.data.author.name}](${absoluteUrl(ABOUT_ROUTE)})`,
-    `- Published: ${toIsoDate(post.data.date)}`,
-    ...(post.data.updatedDate ? [`- Updated: ${toIsoDate(post.data.updatedDate)}`] : []),
-    ...(topic ? [`- Topic: [${topic.data.title}](${absoluteUrl(getTopicPath(topic.id))})`] : []),
-    `- Canonical: ${absoluteUrl(getPostPath(post.id))}`,
-  ]
-  const takeaways = post.data.takeaways?.length
-    ? ['## Key takeaways', '', ...post.data.takeaways.map((item) => `- ${item}`), '']
-    : []
-  const productCard = post.data.playbook === 'none' ? [] : [buildProductCardMarkdown(), '']
-
+/** A post as Markdown: title, date, author, canonical URL, then the post body as written. */
+export function buildPostMarkdown(post: PostEntry): string {
   return [
     `# ${post.data.title}`,
     '',
-    `> ${getPostExcerpt(post)}`,
+    `- Author: ${post.data.author.name}`,
+    `- Published: ${toIsoDate(post.data.date)}`,
+    ...(post.data.updatedDate ? [`- Updated: ${toIsoDate(post.data.updatedDate)}`] : []),
+    `- Canonical: ${absoluteUrl(getPostPath(post.id))}`,
     '',
-    ...meta,
-    '',
-    ...takeaways,
     absolutizeMarkdownLinks((post.body ?? '').trim()),
-    '',
-    '---',
-    '',
-    ...productCard,
-    INDEPENDENCE_NOTICE,
-    '',
-  ].join('\n')
-}
-
-export function buildProductMarkdown(): string {
-  const { included, purchase } = getProductFactRows()
-  const buy = productBuyLine()
-  return [
-    `# ${PRODUCT.name}`,
-    '',
-    `> ${PRODUCT_TAGLINE}`,
-    '',
-    PRODUCT_VALUE,
-    '',
-    PRODUCT_HERO_DEFINITION,
-    '',
-    ...(buy ? [`- Buy: ${buy}`] : []),
-    `- Brand: ${PRODUCT_BRAND}. Published by ${SITE_NAME}.`,
-    `- Canonical: ${absoluteUrl(PRODUCT_ROUTE)}`,
-    `- Structured facts: ${absoluteUrl(PRODUCT_JSON_ROUTE)}`,
-    '',
-    '## What’s included',
-    '',
-    ...included.map(([label, value]) => `- ${label}: ${value}`),
-    '',
-    '## What it doesn’t do',
-    '',
-    PRODUCT.limits,
-    '',
-    '## Delivery, refunds, updates and support',
-    '',
-    ...purchase.map(([label, value]) => `- ${label}: ${value}`),
-    '',
-    '## Before you buy',
-    '',
-    ...PRODUCT_FAQS.flatMap((faq) => [`### ${faq.question}`, '', faq.answer, '']),
-    '---',
-    '',
-    INDEPENDENCE_NOTICE,
     '',
   ].join('\n')
 }
 
 export async function buildLlmsTxt(): Promise<string> {
   const posts = await getPublishedPostsSorted()
-  const topics = (await getVisibleTopicsWithPosts()).filter(({ topic }) => !topic.data.draft)
-  const productStatus = isPurchasableOffer(PRODUCT.offer)
-    ? `available as a ${PRODUCT.offer.price.display} digital download on Etsy (${PRODUCT.offer.checkoutUrl})`
-    : 'not yet released'
-
   return [
     `# ${SITE_NAME}`,
     '',
-    `> ${SITE_DESCRIPTION}`,
+    `> ${SITE_SUMMARY}`,
     '',
-    `Written by ${AUTHOR_NAME}. ${INDEPENDENCE_NOTICE}`,
+    INDEPENDENCE_NOTICE,
     '',
     `## ${PRODUCT.name}`,
     '',
-    `- [${PRODUCT.name}](${absoluteUrl(PRODUCT_ROUTE)}): ${PRODUCT_TAGLINE} ${PRODUCT_HERO_DEFINITION}`,
-    `- [Product facts in Markdown](${absoluteUrl(PRODUCT_MARKDOWN_ROUTE)}): price, format, coverage, edition, delivery, refunds, and support.`,
-    `- [Product facts in JSON](${absoluteUrl(PRODUCT_JSON_ROUTE)}): the same facts, machine-readable.`,
+    `- [${PRODUCT.name}](${absoluteUrl(PRODUCT_ROUTE)}): ${productSummary()}`,
+    `- [Product facts as JSON](${absoluteUrl(PRODUCT_JSON_ROUTE)})`,
     '',
-    `The ${PRODUCT.name} is ${productStatus}. ${PRODUCT_SELLER_NOTE} Format: ${PRODUCT.format}. Edition: ${PRODUCT_EDITION_LABEL}. ${PRODUCT.limits}`,
-    '',
-    '## Topics',
-    '',
-    ...topics.map(
-      ({ topic }) =>
-        `- [${topic.data.title}](${absoluteUrl(getTopicPath(topic.id))}): ${topic.data.description}`
-    ),
-    '',
-    '## Articles',
+    '## Posts',
     '',
     ...posts.map(
       (post) =>
-        `- [${post.data.title}](${absoluteUrl(getPostPath(post.id))}): ${getPostExcerpt(post)} Markdown: ${absoluteUrl(getPostMarkdownPath(post.id))}`
+        `- [${post.data.title}](${absoluteUrl(getPostPath(post.id))}): published ${toIsoDate(post.data.date)}. Markdown: ${absoluteUrl(getPostMarkdownPath(post.id))}`
     ),
     '',
-    '## About',
+    '## More',
     '',
-    `- [About and methodology](${absoluteUrl(ABOUT_ROUTE)}): First-hand experience, source checks, and editorial boundaries.`,
-    `- [Disclosures](${absoluteUrl(DISCLOSURES_ROUTE)}): Independence, how the site makes money, and privacy.`,
-    `- [Start here](${absoluteUrl(START_ROUTE)}): The best pages for a first visit.`,
-    '',
-    '## Optional',
-    '',
-    `- [Full text of every article](${absoluteUrl(LLMS_FULL_ROUTE)})`,
-    `- [Sitemap](${absoluteUrl(SITEMAP_ROUTE)})`,
-    `- [RSS feed](${absoluteUrl(FEED_ROUTE)})`,
-    '',
-    'This nonstandard file is a retrieval aid. Visible pages, structured data, the sitemap, and RSS remain canonical.',
+    `- [About](${absoluteUrl(ABOUT_ROUTE)})`,
+    `- [All posts in one file](${absoluteUrl(LLMS_FULL_ROUTE)})`,
     '',
   ].join('\n')
 }
@@ -185,55 +84,21 @@ function demoteHeadings(markdown: string): string {
 
 export async function buildLlmsFullTxt(): Promise<string> {
   const posts = await getPublishedPostsSorted()
-  const articles = await Promise.all(posts.map(buildPostMarkdown))
   return [
-    `# ${SITE_NAME}: full text`,
+    `# ${SITE_NAME}`,
     '',
-    `> ${SITE_DESCRIPTION}`,
+    `> ${SITE_SUMMARY}`,
     '',
-    `Written by ${AUTHOR_NAME}. ${INDEPENDENCE_NOTICE} Each section below is also published on its own page; cite the canonical URL listed in each section.`,
+    INDEPENDENCE_NOTICE,
     '',
-    demoteHeadings(buildProductMarkdown()),
-    ...articles.map(demoteHeadings),
+    `## ${PRODUCT.name}`,
+    '',
+    `${productSummary()} ${absoluteUrl(PRODUCT_ROUTE)}`,
+    '',
+    ...posts.map((post) => demoteHeadings(buildPostMarkdown(post))),
   ].join('\n')
 }
 
-/** Crawlers named in robots.txt. All are allowed; naming them makes the policy explicit. */
-export const NAMED_CRAWLERS = [
-  'Googlebot',
-  'Bingbot',
-  'Applebot',
-  'DuckDuckBot',
-  'OAI-SearchBot',
-  'ChatGPT-User',
-  'GPTBot',
-  'Claude-SearchBot',
-  'Claude-User',
-  'ClaudeBot',
-  'PerplexityBot',
-  'Perplexity-User',
-  'Google-Extended',
-  'Applebot-Extended',
-  'Amazonbot',
-  'Meta-ExternalAgent',
-  'DuckAssistBot',
-  'MistralAI-User',
-  'CCBot',
-] as const
-
 export function buildRobotsTxt(): string {
-  return [
-    `# ${SITE_NAME} welcomes search engines and AI agents.`,
-    `# Plain-text guide for agents: ${absoluteUrl('/llms.txt')}`,
-    '',
-    'User-agent: *',
-    'Allow: /',
-    '',
-    '# Named so the policy is explicit; the rule above already allows them.',
-    ...NAMED_CRAWLERS.map((name) => `User-agent: ${name}`),
-    'Allow: /',
-    '',
-    `Sitemap: ${absoluteUrl(SITEMAP_ROUTE)}`,
-    '',
-  ].join('\n')
+  return ['User-agent: *', 'Allow: /', '', `Sitemap: ${absoluteUrl(SITEMAP_ROUTE)}`, ''].join('\n')
 }

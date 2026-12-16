@@ -54,10 +54,10 @@ describe('vercel.json routing against the build', () => {
   })
 
   it('adds a trailing slash with a 301 but leaves files and Vercel endpoints alone', () => {
-    expect(request('/articles')).toMatchObject({ status: 301, location: '/articles/' })
-    expect(request('/topics/babies-and-toddlers')).toMatchObject({
+    expect(request('/about')).toMatchObject({ status: 301, location: '/about/' })
+    expect(request('/park-day-playbook')).toMatchObject({
       status: 301,
-      location: '/topics/babies-and-toddlers/',
+      location: '/park-day-playbook/',
     })
     expect(request('/posts/baby-swap.md').status).toBe(200)
     expect(request('/park-day-playbook.json').status).toBe(200)
@@ -75,7 +75,6 @@ describe('vercel.json routing against the build', () => {
     const markdown = request('/posts/baby-swap.md')
     expect(markdown.headers['Content-Type']).toBe('text/markdown; charset=utf-8')
     expect(markdown.headers['X-Robots-Tag']).toBe('noindex')
-    expect(request('/park-day-playbook.md').headers['X-Robots-Tag']).toBe('noindex')
     expect(request('/park-day-playbook.json').headers['X-Robots-Tag']).toBe('noindex')
     expect(request('/llms.txt').headers['X-Robots-Tag']).toBe('noindex')
     expect(request('/llms-full.txt').headers['X-Robots-Tag']).toBe('noindex')
@@ -84,7 +83,9 @@ describe('vercel.json routing against the build', () => {
   })
 
   it('caches fingerprinted assets for a year', () => {
-    const asset = readDist('index.html').match(/\/_astro\/[^"']+\.(?:css|webp|png|js)/)?.[0]
+    const asset = readDist('park-day-playbook/index.html').match(
+      /\/_astro\/[^"']+\.(?:css|webp|png|js)/
+    )?.[0]
     expect(asset).toBeDefined()
     expect(request(asset!).headers['Cache-Control']).toBe('public, max-age=31536000, immutable')
   })

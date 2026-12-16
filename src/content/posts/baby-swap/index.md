@@ -4,11 +4,6 @@ excerpt: "Learn how Disney's Child Swap (Rider Switch) system helps families wit
 date: '2024-02-13'
 author:
   name: 'Tytus'
-topic: babies-and-toddlers
-takeaways:
-  - 'Child Swap (also called Rider Switch) lets one adult wait with a child who can’t or doesn’t want to ride while the rest of the group rides.'
-  - 'When the first group finishes, the adult who waited rides and can take one additional person, so they don’t ride alone.'
-  - 'Time swaps with snacks or naps to keep the kids happy.'
 ---
 
 When visiting Disney parks, balancing the thrill of rides with family needs can be a challenging feat, especially with young children in tow. Enter the Child Swap (sometimes called Rider Switch) system—an incredibly efficient solution for families wanting to enjoy the more adventurous attractions without the long waits.

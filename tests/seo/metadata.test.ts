@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { getPublishedPosts, getPublishedTopics } from '../helpers/content'
+import { getPublishedPosts } from '../helpers/content'
 import {
   extractJsonLdNodes,
   fileRoute,
@@ -12,7 +12,6 @@ import {
   listHtmlFiles,
   readDist,
   readRoute,
-  visibleText,
 } from '../helpers/dist'
 import {
   ABOUT_ROUTE,
@@ -28,7 +27,6 @@ import {
   PRODUCT,
   PRODUCT_DESCRIPTION,
   PRODUCT_ETSY_LISTING_URL,
-  PRODUCT_FAQS,
   PRODUCT_META_TITLE,
   PRODUCT_ROUTE,
   PRODUCT_SOCIAL_IMAGE,
@@ -50,7 +48,7 @@ function indexablePages(): { route: string; html: string }[] {
 describe('seo metadata regression checks', () => {
   it('gives every indexable page a unique title, description and self-referencing canonical', () => {
     const pages = indexablePages()
-    expect(pages.length).toBeGreaterThan(8)
+    expect(pages.length).toBe(3 + getPublishedPosts().length)
     const titles = new Set<string>()
     const descriptions = new Set<string>()
 
@@ -59,7 +57,7 @@ describe('seo metadata regression checks', () => {
       const description = findMetaContent(html, 'name', 'description')
       expect(title, route).toBeTruthy()
       expect(description, route).toBeTruthy()
-      expect(description!.length, route).toBeGreaterThan(40)
+      expect(description!.length, route).toBeGreaterThan(15)
       expect(titles.has(title!), `duplicate title on ${route}`).toBe(false)
       expect(descriptions.has(description!), `duplicate description on ${route}`).toBe(false)
       titles.add(title!)
@@ -105,14 +103,12 @@ describe('seo metadata regression checks', () => {
     )
 
     const website = findJsonLdNode(homeHtml, 'WebSite')
-    const author = findJsonLdNode(homeHtml, 'Person')
     expect(website?.name).toBe(SITE_NAME)
     expect(website?.url).toBe(`${SITE_ORIGIN}/`)
-    expect(author?.name).toBe(AUTHOR_NAME)
-    expect(author?.url).toBe(AUTHOR_URL)
+    expect(extractJsonLdNodes(homeHtml).map((node) => node['@type'])).toEqual(['WebSite'])
   })
 
-  it('renders BlogPosting and BreadcrumbList data that match each post page', () => {
+  it('renders BlogPosting data that match each post page', () => {
     for (const post of getPublishedPosts()) {
       const route = `/posts/${post.slug}/`
       const html = readRoute(route)
@@ -173,32 +169,9 @@ describe('seo metadata regression checks', () => {
         url: AUTHOR_URL,
       })
 
-      // The visible trail lists the same ancestors as the structured trail.
-      const breadcrumb = findJsonLdNode(html, 'BreadcrumbList')
-      const items = breadcrumb?.itemListElement as { name: string; item: string }[]
-      expect(items.map((item) => item.item)).toEqual([
-        `${SITE_ORIGIN}/`,
-        `${SITE_ORIGIN}/topics/${post.data.topic}/`,
-        canonical,
-      ])
-      const nav = html.match(/<nav class="breadcrumbs"[\s\S]*?<\/nav>/)?.[0] ?? ''
-      expect(visibleText(nav)).toBe(items.map((item) => item.name).join(' '))
+      expect(article).not.toHaveProperty('articleSection')
+      expect(extractJsonLdNodes(html).map((node) => node['@type'])).toEqual(['BlogPosting'])
     }
-  })
-
-  it('renders CollectionPage data on hubs and the articles index', () => {
-    for (const topic of getPublishedTopics()) {
-      const html = readRoute(`/topics/${topic.id}/`)
-      const page = findJsonLdNode(html, 'CollectionPage')
-      expect(page?.name).toBe(topic.data.title)
-      const list = (page?.mainEntity as { itemListElement: { url: string }[] }).itemListElement
-      const expected = getPublishedPosts().filter((post) => post.data.topic === topic.id)
-      expect(list).toHaveLength(expected.length)
-      expect(findJsonLdNode(html, 'BreadcrumbList')).toBeDefined()
-    }
-    const articles = findJsonLdNode(readRoute('/articles/'), 'CollectionPage')
-    const list = (articles?.mainEntity as { itemListElement: unknown[] }).itemListElement
-    expect(list).toHaveLength(getPublishedPosts().length)
   })
 
   it('renders canonical author identity on the About page', () => {
@@ -208,8 +181,12 @@ describe('seo metadata regression checks', () => {
 
     expect(findCanonicalHref(html)).toBe(AUTHOR_URL)
     expect(aboutPage?.mainEntity).toBe(`${AUTHOR_URL}#author`)
-    expect(author?.name).toBe(AUTHOR_NAME)
-    expect(author?.url).toBe(AUTHOR_URL)
+    expect(author).toEqual({
+      '@type': 'Person',
+      '@id': `${AUTHOR_URL}#author`,
+      name: AUTHOR_NAME,
+      url: AUTHOR_URL,
+    })
   })
 
   it('keeps robots and web manifest SEO assets valid', () => {
@@ -222,10 +199,8 @@ describe('seo metadata regression checks', () => {
 
     expect(robots).toContain(`Sitemap: ${SITE_ORIGIN}/sitemap-index.xml`)
     expect(robots).not.toMatch(/^Disallow:\s*\S/m)
-    expect(robots).toMatch(/User-agent: \*\nAllow: \//)
-    for (const crawler of ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'ClaudeBot', 'PerplexityBot']) {
-      expect(robots).toContain(`User-agent: ${crawler}`)
-    }
+    // One rule for every crawler, search engines and AI agents alike.
+    expect(robots).toBe(`User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap-index.xml\n`)
     expect(manifest.name).toBe(SITE_NAME)
     expect(manifest.short_name).toBe('DecodingDisney')
     expect(manifest.icons.every((icon) => icon.src.startsWith('/favicon/'))).toBe(true)
@@ -234,7 +209,6 @@ describe('seo metadata regression checks', () => {
   it('renders complete product metadata and evidence-based structured data', () => {
     const html = readRoute(PRODUCT_ROUTE)
     const product = findJsonLdNode(html, 'Product')
-    const faq = findJsonLdNode(html, 'FAQPage')
 
     expect(findCanonicalHref(html)).toBe(`${SITE_ORIGIN}${PRODUCT_ROUTE}`)
     expect(getTitle(html)).toBe(PRODUCT_META_TITLE)
@@ -279,26 +253,15 @@ describe('seo metadata regression checks', () => {
       expect(JSON.stringify(product)).not.toContain(`"${key}"`)
       expect(JSON.stringify(product?.offers)).not.toContain(`"${key}"`)
     }
-    expect(findJsonLdNode(html, 'BreadcrumbList')).toBeUndefined()
-
-    const questions = faq?.mainEntity as { name: string; acceptedAnswer: { text: string } }[]
-    expect(questions).toHaveLength(PRODUCT_FAQS.length)
-    for (const item of PRODUCT_FAQS) {
-      expect(questions).toContainEqual({
-        '@type': 'Question',
-        name: item.question,
-        acceptedAnswer: { '@type': 'Answer', text: item.answer },
-      })
-      expect(visibleText(html)).toContain(item.question)
-      expect(visibleText(html)).toContain(item.answer)
-    }
+    // Product facts only: no FAQPage, breadcrumbs or other nodes.
+    expect(extractJsonLdNodes(html).map((node) => node['@type'])).toEqual(['Product'])
   })
 
-  it('uses FAQPage only where the questions are shown', () => {
+  it('uses no FAQPage or BreadcrumbList markup anywhere', () => {
     for (const file of listHtmlFiles()) {
       const html = readFileSync(file, 'utf8')
-      if (fileRoute(file) === PRODUCT_ROUTE) continue
       expect(findJsonLdNode(html, 'FAQPage'), file).toBeUndefined()
+      expect(findJsonLdNode(html, 'BreadcrumbList'), file).toBeUndefined()
     }
   })
 

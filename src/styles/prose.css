@@ -45,7 +45,7 @@
 
 .prose blockquote {
   padding-left: var(--space-5);
-  border-left: var(--rule) solid var(--color-line);
+  border-left: 3px solid var(--color-line);
   color: var(--color-text);
 }
 

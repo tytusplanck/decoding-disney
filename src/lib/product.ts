@@ -1,17 +1,13 @@
-// Single source of truth for the Park Day Playbook. Every surface (product page, cards, JSON-LD,
-// /park-day-playbook.json, /park-day-playbook.md, llms.txt) derives its facts from this module.
-import { INDEPENDENCE_NOTICE, SITE_NAME, absoluteUrl, formatDate } from './site'
+// Single source of truth for the Park Day Playbook. The product page, its JSON-LD,
+// /park-day-playbook.json and llms.txt all derive their facts from this module.
+import { absoluteUrl, formatDate } from './site'
 
 export const PRODUCT_ROUTE = '/park-day-playbook/'
-export const PRODUCT_MARKDOWN_ROUTE = '/park-day-playbook.md'
 export const PRODUCT_JSON_ROUTE = '/park-day-playbook.json'
 export const PRODUCT_META_TITLE =
   'Park Day Playbook: Disney World Lightning Lane Planner | Decoding Disney'
 export const PRODUCT_DESCRIPTION =
-  'Plan Walt Disney World Lightning Lanes, learn what to book next, and adapt in the parks with the Park Day Playbook, Decoding Disney’s priority-ranked planning spreadsheet.'
-export const PRODUCT_TAGLINE = 'Plan your Lightning Lanes. Know what to book next.'
-export const PRODUCT_VALUE =
-  'Use Tytus’s strategy to protect scarce selections, choose what to book after your first tap, and adapt when the park day changes.'
+  'A Walt Disney World planning spreadsheet covering all four parks and eight entrance-and-rope-drop touring setups. $15 on Etsy.'
 export const PRODUCT_ETSY_LISTING_URL =
   'https://www.etsy.com/listing/4639373936/park-day-playbook-walt-disney-world'
 
@@ -44,7 +40,7 @@ export const PRODUCT_SOCIAL_IMAGE = {
   path: '/og/park-day-playbook.png',
   width: 1200,
   height: 630,
-  alt: 'Decoding Disney. Park Day Playbook. Plan your Lightning Lanes. Know what to book next.',
+  alt: 'Decoding Disney. Park Day Playbook. A Lightning Lane planning spreadsheet for Walt Disney World.',
 } as const
 
 export interface ProductPrice {
@@ -115,7 +111,7 @@ export const PRODUCT: ProductConfig = {
   updatePolicy:
     'You get the October 2026 planning edition. Later editions are sold separately; problems found in this edition can be reported through Etsy Messages.',
   supportNote: `Questions about your file? Message the ${PRODUCT_SELLER.name} shop through Etsy Messages.`,
-  limits: 'It provides planning strategy. It does not book Lightning Lanes or read live inventory.',
+  limits: 'It does not book Lightning Lanes or read live inventory.',
   offer: {
     state: 'available',
     ctaLabel: 'Buy on Etsy',
@@ -162,7 +158,6 @@ export const PRODUCT_EDITION_LABEL = `${PRODUCT.strategyEdition} · reviewed ${f
 export const PRODUCT_FACTS = {
   coverage: `${parkCountLabel} Walt Disney World parks · ${touringSetupCountLabel.toLowerCase()} touring setups`,
   guidance: guidanceSentence,
-  strategy: 'Priority-aware recommendations and day-of adjustment guidance',
   ...(PRODUCT.compatibilityStatus === 'verified'
     ? { applications: PRODUCT_COMPATIBILITY_STATUS_COPY }
     : {}),
@@ -206,30 +201,22 @@ export function getProductPrimaryCta(product: ProductConfig): {
   }
 }
 
-/** Labeled facts in display order, shared by the product page and the Markdown twin. */
-export function getProductFactRows(product: ProductConfig = PRODUCT): {
-  included: [string, string][]
-  purchase: [string, string][]
-} {
-  const included: [string, string | undefined][] = [
-    ['Coverage', PRODUCT_FACTS.coverage],
-    ['Sheets', product.customerSheets.join(' and ')],
-    ['Guidance', PRODUCT_FACTS.guidance],
-    ['Strategy', PRODUCT_FACTS.strategy],
-    ['Format', product.format],
-    ['Applications', 'applications' in PRODUCT_FACTS ? PRODUCT_FACTS.applications : undefined],
-    ['Edition', PRODUCT_EDITION_LABEL],
-  ]
-  const purchase: [string, string | null | undefined][] = [
+/** Labeled facts in display order for the product page's Details list. */
+export function getProductFactRows(product: ProductConfig = PRODUCT): [string, string][] {
+  const rows: [string, string | null | undefined][] = [
     ['Price', isPurchasableOffer(product.offer) ? product.offer.price.display : undefined],
+    ['Format', product.format],
+    ['Sheets', product.customerSheets.join(' and ')],
+    ['Coverage', PRODUCT_FACTS.coverage],
+    ['Guidance', PRODUCT_FACTS.guidance],
+    ['Works in', 'applications' in PRODUCT_FACTS ? PRODUCT_FACTS.applications : undefined],
+    ['Edition', PRODUCT_EDITION_LABEL],
     ['Delivery', product.deliveryMethod],
     ['Refunds', product.refundPolicy],
     ['Updates', product.updatePolicy],
     ['Support', product.supportNote],
   ]
-  const present = (rows: [string, string | null | undefined][]) =>
-    rows.filter((row): row is [string, string] => typeof row[1] === 'string')
-  return { included: present(included), purchase: present(purchase) }
+  return rows.filter((row): row is [string, string] => typeof row[1] === 'string')
 }
 
 /** The machine-readable product record published at /park-day-playbook.json. */
@@ -237,27 +224,20 @@ export function getProductRecord(product: ProductConfig = PRODUCT) {
   const offer = isPurchasableOffer(product.offer) ? product.offer : null
   return {
     name: product.name,
-    tagline: PRODUCT_TAGLINE,
-    description: product.description,
     url: absoluteUrl(product.route),
-    markdownUrl: absoluteUrl(PRODUCT_MARKDOWN_ROUTE),
     availability: offer ? 'InStock' : 'NotYetAvailable',
     price: offer ? { ...offer.price } : null,
     buyUrl: offer ? offer.checkoutUrl : null,
-    whereToBuy: offer ? PRODUCT_SELLER_NOTE : null,
     brand: PRODUCT_BRAND,
-    publisher: SITE_NAME,
     seller: { ...PRODUCT_SELLER },
     format: product.format,
     delivery: product.deliveryMethod,
     edition: { name: product.strategyEdition, reviewedOn: product.strategyReviewedOn },
     covers: {
-      summary: PRODUCT_FACTS.coverage,
       parks: [...product.parks],
       touringSetups: product.touringSetupCount,
       sheets: [...product.customerSheets],
       guidance: [...PRODUCT_GUIDANCE_STEPS],
-      strategy: PRODUCT_FACTS.strategy,
     },
     testedApplications:
       product.compatibilityStatus === 'verified' ? [...product.compatibility] : [],
@@ -265,8 +245,6 @@ export function getProductRecord(product: ProductConfig = PRODUCT) {
     refunds: product.refundPolicy,
     updates: product.updatePolicy,
     support: product.supportNote,
-    faqs: PRODUCT_FAQS.map((faq) => ({ ...faq })),
-    independence: INDEPENDENCE_NOTICE,
   }
 }
 

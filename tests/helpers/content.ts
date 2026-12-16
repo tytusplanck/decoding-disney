@@ -13,9 +13,6 @@ interface PostData {
   coverImageAlt?: unknown
   keywords?: unknown
   ogImage?: unknown
-  topic?: unknown
-  takeaways?: unknown
-  playbook?: unknown
 }
 
 export interface ParsedPost {
@@ -80,43 +77,4 @@ export function getPublishedSlugs(): string[] {
   return getPublishedPosts()
     .map((post) => post.slug)
     .sort()
-}
-
-export interface ParsedTopic {
-  id: string
-  body: string
-  data: {
-    title?: unknown
-    shortTitle?: unknown
-    description?: unknown
-    order?: unknown
-    draft?: unknown
-    playbook?: unknown
-    todo?: unknown
-  }
-}
-
-const TOPICS_DIR = path.resolve(process.cwd(), 'src/content/topics')
-
-export function getParsedTopics(): ParsedTopic[] {
-  return readdirSync(TOPICS_DIR, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
-    .map((entry) => {
-      const parsed = matter(readFileSync(path.join(TOPICS_DIR, entry.name), 'utf8'))
-      return {
-        id: entry.name.replace(/\.md$/, ''),
-        body: parsed.content,
-        data: parsed.data as ParsedTopic['data'],
-      }
-    })
-    .sort((a, b) => a.id.localeCompare(b.id))
-}
-
-/** Topics that exist in a production build. */
-export function getPublishedTopics(): ParsedTopic[] {
-  return getParsedTopics().filter((topic) => topic.data.draft !== true)
-}
-
-export function getDraftTopics(): ParsedTopic[] {
-  return getParsedTopics().filter((topic) => topic.data.draft === true)
 }

@@ -1,12 +1,6 @@
 ---
 import { PRODUCT_ROUTE } from '../lib/product'
-import {
-  ABOUT_ROUTE,
-  ARTICLES_ROUTE,
-  SITE_WORDMARK,
-  START_ROUTE,
-  type ActivePage,
-} from '../lib/site'
+import { ABOUT_ROUTE, SITE_WORDMARK, type ActivePage } from '../lib/site'
 
 interface Props {
   activePage?: ActivePage
@@ -15,8 +9,6 @@ interface Props {
 const { activePage } = Astro.props
 const links: { key: ActivePage; href: string; label: string }[] = [
   { key: 'playbook', href: PRODUCT_ROUTE, label: 'Playbook' },
-  { key: 'articles', href: ARTICLES_ROUTE, label: 'Articles' },
-  { key: 'start', href: START_ROUTE, label: 'Start here' },
   { key: 'about', href: ABOUT_ROUTE, label: 'About' },
 ]
 ---

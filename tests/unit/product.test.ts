@@ -35,7 +35,6 @@ describe('product configuration', () => {
     expect(PRODUCT_FACTS).toEqual({
       coverage: 'Four Walt Disney World parks · eight touring setups',
       guidance: 'Advance selections, rope drop, first tap, and next targets',
-      strategy: 'Priority-aware recommendations and day-of adjustment guidance',
       applications:
         'Tested with the current file in Excel for Mac, Excel for the web, Google Sheets, and Apple Numbers.',
       delivery: PRODUCT.deliveryMethod,
@@ -134,17 +133,39 @@ describe('product configuration', () => {
     })
     expect(record.covers.parks).toEqual([...PRODUCT_PARKS])
     expect(record.covers.touringSetups).toBe(PRODUCT_TOURING_SETUP_COUNT)
-    expect(record.faqs).toEqual(PRODUCT_FAQS.map((faq) => ({ ...faq })))
+    for (const key of ['tagline', 'description', 'faqs', 'publisher', 'whereToBuy']) {
+      expect(record, key).not.toHaveProperty(key)
+    }
     expect(JSON.stringify(record)).not.toMatch(/rating|review"|Windows/i)
   })
 
-  it('lists every displayed fact from the product record', () => {
-    const { included, purchase } = getProductFactRows()
-    const values = [...included, ...purchase].map(([, value]) => value)
+  it('lists every displayed fact from the product record, in one Details list', () => {
+    const rows = getProductFactRows()
+    expect(rows.map(([label]) => label)).toEqual([
+      'Price',
+      'Format',
+      'Sheets',
+      'Coverage',
+      'Guidance',
+      'Works in',
+      'Edition',
+      'Delivery',
+      'Refunds',
+      'Updates',
+      'Support',
+    ])
+    const values = rows.map(([, value]) => value)
     for (const fact of Object.values(PRODUCT_FACTS)) {
       expect(values).toContain(fact)
     }
     expect(values).toContain(PRODUCT_EDITION_LABEL)
     expect(values).toContain(PRODUCT.supportNote)
+  })
+
+  it('keeps the product description to plain facts', () => {
+    expect(PRODUCT.description).toBe(
+      'A Walt Disney World planning spreadsheet covering all four parks and eight entrance-and-rope-drop touring setups. $15 on Etsy.'
+    )
+    expect(PRODUCT.limits).toBe('It does not book Lightning Lanes or read live inventory.')
   })
 })

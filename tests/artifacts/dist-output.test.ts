@@ -1,12 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import {
-  getDraftSlugs,
-  getDraftTopics,
-  getPublishedPosts,
-  getPublishedSlugs,
-} from '../helpers/content'
+import { getDraftSlugs, getPublishedPosts, getPublishedSlugs } from '../helpers/content'
 import { readFileSync as readFile } from 'node:fs'
 import { DIST_DIR, fileRoute, findMetaContent, listHtmlFiles, readDist } from '../helpers/dist'
 import {
@@ -37,12 +32,7 @@ describe('build artifacts', () => {
       'index.html',
       '404.html',
       'about/index.html',
-      'articles/index.html',
-      'start-here/index.html',
-      'newsletter/index.html',
-      'disclosures/index.html',
       'park-day-playbook/index.html',
-      'park-day-playbook.md',
       'park-day-playbook.json',
       'feed.xml',
       'llms.txt',
@@ -69,6 +59,7 @@ describe('build artifacts', () => {
     expect(new Set(locs).size).toBe(locs.length)
     expect(locs).toContain(`${SITE_ORIGIN}/park-day-playbook/`)
     expect(locs).not.toContain(`${SITE_ORIGIN}/lightning-lane-priority-planner/`)
+    expect(locs).toHaveLength(3 + getPublishedPosts().length)
     for (const entry of entries) {
       expect(entry.loc.startsWith(`${SITE_ORIGIN}/`)).toBe(true)
       if (entry.lastmod) expect(entry.lastmod).toMatch(/^\d{4}-\d{2}-\d{2}$/)
@@ -138,16 +129,12 @@ describe('build artifacts', () => {
     }
   })
 
-  it('excludes draft posts and draft topic hubs from every output', () => {
+  it('excludes draft posts from every output', () => {
     const outputs = ['feed.xml', 'sitemap-0.xml', 'llms.txt', 'llms-full.txt'].map(readDist)
     for (const slug of getDraftSlugs()) {
       expect(existsSync(path.join(DIST_DIR, 'posts', slug))).toBe(false)
       expect(existsSync(path.join(DIST_DIR, 'posts', `${slug}.md`))).toBe(false)
       for (const output of outputs) expect(output).not.toContain(`/posts/${slug}/`)
-    }
-    for (const topic of getDraftTopics()) {
-      expect(existsSync(path.join(DIST_DIR, 'topics', topic.id))).toBe(false)
-      for (const output of outputs) expect(output).not.toContain(`/topics/${topic.id}/`)
     }
   })
 })

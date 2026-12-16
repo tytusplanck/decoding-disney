@@ -14,8 +14,8 @@
       "destination": "/park-day-playbook/",
       "statusCode": 301
     },
-    { "source": "/posts", "destination": "/articles/", "statusCode": 301 },
-    { "source": "/posts/", "destination": "/articles/", "statusCode": 301 },
+    { "source": "/posts", "destination": "/", "statusCode": 301 },
+    { "source": "/posts/", "destination": "/", "statusCode": 301 },
     {
       "source": "/:path((?!_vercel/)(?:[^/]+/)*[^/.]+)",
       "destination": "/:path/",

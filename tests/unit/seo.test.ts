@@ -2,12 +2,11 @@ import { describe, expect, it } from 'vitest'
 import type { PostEntry } from '../../src/lib/posts'
 import {
   buildArticleJsonLd,
-  buildBreadcrumbListNode,
   buildPostOpenGraph,
   buildProductPageJsonLd,
   serializeJsonLd,
 } from '../../src/lib/seo'
-import { PRODUCT, PRODUCT_FAQS, PRODUCT_SOCIAL_IMAGE } from '../../src/lib/product'
+import { PRODUCT, PRODUCT_SOCIAL_IMAGE } from '../../src/lib/product'
 import {
   DEFAULT_OG_IMAGE_ALT,
   DEFAULT_OG_IMAGE_HEIGHT,
@@ -32,8 +31,6 @@ function makePost(data: Partial<PostEntry['data']> = {}): PostEntry {
       date: new Date('2026-01-15T00:00:00.000Z'),
       draft: false,
       author: { name: 'Tytus' },
-      topic: { collection: 'topics', id: 'babies-and-toddlers' },
-      playbook: 'end',
       ...data,
     },
   } as PostEntry
@@ -78,6 +75,8 @@ describe('post social metadata derivation', () => {
     expect(jsonLd['@type']).toBe('BlogPosting')
     expect(jsonLd.image).toBe(openGraph.imageUrl)
     expect(jsonLd.image).toBe(new URL(DEFAULT_OG_IMAGE_PATH, SITE_ORIGIN).toString())
+    expect(jsonLd).not.toHaveProperty('articleSection')
+    expect(jsonLd).not.toHaveProperty('publisher')
   })
 
   it('uses the updated date as dateModified and a single-line description', () => {
@@ -93,26 +92,7 @@ describe('post social metadata derivation', () => {
   })
 })
 
-describe('breadcrumbs and serialization', () => {
-  it('numbers breadcrumb items from one with absolute URLs', () => {
-    const node = buildBreadcrumbListNode(
-      [
-        { name: 'Home', path: '/' },
-        { name: 'Babies and toddlers', path: '/topics/babies-and-toddlers/' },
-      ],
-      SITE_ORIGIN
-    )
-    expect(node.itemListElement).toEqual([
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Babies and toddlers',
-        item: `${SITE_ORIGIN}/topics/babies-and-toddlers/`,
-      },
-    ])
-  })
-
+describe('serialization', () => {
   it('cannot close its script element from inside content', () => {
     const serialized = serializeJsonLd({ headline: '</script><script>alert(1)</script>' })
     expect(serialized).not.toContain('</script>')
@@ -125,7 +105,7 @@ describe('product structured data', () => {
   const socialImageUrl = new URL(PRODUCT_SOCIAL_IMAGE.path, SITE_ORIGIN).toString()
 
   it('derives one Etsy Offer from the live product without fabricated reviews', () => {
-    const jsonLd = buildProductPageJsonLd(PRODUCT, PRODUCT_FAQS, canonicalUrl, socialImageUrl)
+    const jsonLd = buildProductPageJsonLd(PRODUCT, canonicalUrl, socialImageUrl)
     const productNode = jsonLd['@graph'].find((entry) => entry['@type'] === 'Product')
 
     expect(PRODUCT.offer.state).toBe('available')
@@ -142,11 +122,13 @@ describe('product structured data', () => {
     expect(productNode).not.toHaveProperty('review')
     expect(productNode).not.toHaveProperty('aggregateRating')
     expect(JSON.stringify(productNode)).not.toMatch(/rating|review|priceValidUntil|shipping/i)
+    // The page is product facts only: no FAQPage or other nodes beside the Product.
+    expect(jsonLd['@graph'].map((entry) => entry['@type'])).toEqual(['Product'])
   })
 
   it('omits Offer and commercial claims for a coming-soon product', () => {
     const comingSoon = { ...PRODUCT, offer: { state: 'coming-soon' as const } }
-    const jsonLd = buildProductPageJsonLd(comingSoon, PRODUCT_FAQS, canonicalUrl, socialImageUrl)
+    const jsonLd = buildProductPageJsonLd(comingSoon, canonicalUrl, socialImageUrl)
     const productNode = jsonLd['@graph'].find((entry) => entry['@type'] === 'Product')
     const serializedProduct = JSON.stringify(productNode)
 

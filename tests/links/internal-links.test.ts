@@ -1,7 +1,14 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { DIST_DIR, fileRoute, internalHrefs, listHtmlFiles, readDist } from '../helpers/dist'
+import {
+  DIST_DIR,
+  fileRoute,
+  findTags,
+  internalHrefs,
+  listHtmlFiles,
+  readDist,
+} from '../helpers/dist'
 import { SITE_ORIGIN } from '../../src/lib/site'
 
 function resolveLinkPath(href: string): string | undefined {
@@ -26,6 +33,25 @@ describe('internal link integrity', () => {
     }
 
     expect(brokenLinks).toEqual([])
+  })
+
+  it('points every image src and srcset candidate at a file in the build', () => {
+    const missing: string[] = []
+    for (const htmlFile of listHtmlFiles()) {
+      for (const img of findTags(readFileSync(htmlFile, 'utf8'), 'img')) {
+        const candidates = [
+          img.get('src') ?? '',
+          ...(img.get('srcset') ?? '').split(',').map((part) => part.trim().split(/\s+/)[0]),
+        ].filter((url) => url.startsWith('/') && !url.startsWith('//'))
+        expect(candidates.length, fileRoute(htmlFile)).toBeGreaterThan(0)
+        for (const url of candidates) {
+          if (!existsSync(path.join(DIST_DIR, url.slice(1)))) {
+            missing.push(`${fileRoute(htmlFile)} -> ${url}`)
+          }
+        }
+      }
+    }
+    expect(missing).toEqual([])
   })
 
   it('uses trailing-slash page links so no internal link needs a redirect', () => {
