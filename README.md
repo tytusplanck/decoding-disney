@@ -1,7 +1,7 @@
 # Decoding Disney
 
-Practical Walt Disney World planning, and the home of the Park Day Playbook. A static Astro site,
-moving from Vercel to Cloudflare Workers (both are configured until the DNS switch).
+Practical Walt Disney World planning, and the home of the Park Day Playbook. A static Astro site
+on Cloudflare Workers.
 
 ## Getting Started
 
@@ -26,17 +26,16 @@ npm run dev
 - `npm run test:seo` – Verify canonical/OG/JSON-LD/robots/manifest metadata in `dist/`
 - `npm run test:all` – Run unit tests, build, then all post-build test suites
 - `npm run check` – Type-check and validate content collections
-- `npm run test:routing` – Check redirects and headers against the build on both hosts: `vercel.json`, and Cloudflare's rules run in its local runtime, including every pre-redesign URL
+- `npm run test:routing` – Check redirects and headers against the build in Cloudflare's local runtime, including every pre-redesign URL
 - `npm run test:agents` – Check llms.txt, the Markdown post copies and that product facts match everywhere
 - `npm run build` – Generate the production build in `dist/`
-- `npm run serve` – Serve `dist/` with `vercel.json` redirects and headers applied, on [http://localhost:4321](http://localhost:4321)
 - `npm run preview:cloudflare` – Serve `dist/` in Cloudflare's local runtime (wrangler), exactly as production will
 - `npm run preview` – Astro's own preview of the production build (no redirects)
 - `npm run verify` – Full quality gate: lint + format check + Astro check + tests
 
 ## Quality Gate
 
-Run `npm run verify` before handoff or deployment. Vercel (`buildCommand` in `vercel.json`) and Cloudflare Workers Builds (build command set in the Cloudflare dashboard) run the same command, so deploys fail on lint, formatting, Astro check, unit regressions, route smoke failures, link breakage, SEO regressions, or broken build artifacts.
+Run `npm run verify` before handoff or deployment. Cloudflare Workers Builds (build command set in the Cloudflare dashboard) runs the same command, so deploys fail on lint, formatting, Astro check, unit regressions, route smoke failures, link breakage, SEO regressions, or broken build artifacts.
 
 ## Pre-commit Guardrail
 
@@ -50,16 +49,16 @@ Markdown posts live under `src/content/posts/<slug>/index.md`. Cover images are 
 
 Each setting has one home; every page, feed and agent file reads it from there.
 
-| To change                                         | Edit                                              |
-| ------------------------------------------------- | ------------------------------------------------- |
-| Playbook price, edition, review date, facts, FAQs | `src/lib/product.ts`                              |
-| Etsy shop URL (`PRODUCT_SELLER.shopUrl`)          | `src/lib/product.ts`                              |
-| Author profile links (`AUTHOR_SAME_AS`)           | `src/lib/site.ts`                                 |
-| Colors, type scale, spacing, radius, dark mode    | `src/styles/tokens.css`                           |
-| Moved URLs (301 redirects)                        | `src/lib/redirects.ts`, mirrored in `vercel.json` |
-| Response headers                                  | `public/_headers`, mirrored in `vercel.json`      |
-| Cloudflare Worker settings                        | `wrangler.jsonc`                                  |
-| robots.txt, llms.txt and the Markdown post copies | `src/lib/agents.ts`                               |
+| To change                                         | Edit                    |
+| ------------------------------------------------- | ----------------------- |
+| Playbook price, edition, review date, facts, FAQs | `src/lib/product.ts`    |
+| Etsy shop URL (`PRODUCT_SELLER.shopUrl`)          | `src/lib/product.ts`    |
+| Author profile links (`AUTHOR_SAME_AS`)           | `src/lib/site.ts`       |
+| Colors, type scale, spacing, radius, dark mode    | `src/styles/tokens.css` |
+| Moved URLs (301 redirects)                        | `src/lib/redirects.ts`  |
+| Response headers                                  | `public/_headers`       |
+| Cloudflare Worker settings                        | `wrangler.jsonc`        |
+| robots.txt, llms.txt and the Markdown post copies | `src/lib/agents.ts`     |
 
 ## Site architecture
 

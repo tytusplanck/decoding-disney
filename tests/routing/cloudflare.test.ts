@@ -77,6 +77,16 @@ describe('Cloudflare routing against the build', () => {
     }
   })
 
+  it('serves every site link in llms.txt with a 200', async () => {
+    const links = [...readDist('llms.txt').matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)]
+      .map((match) => match[1])
+      .filter((link) => link.startsWith(SITE_ORIGIN))
+    expect(links.length).toBeGreaterThan(0)
+    for (const link of links) {
+      expect((await request(new URL(link).pathname)).status, link).toBe(200)
+    }
+  })
+
   it('returns the 404 page for unknown routes and never serves its rule files', async () => {
     for (const pathname of [
       '/does-not-exist/',
@@ -91,7 +101,7 @@ describe('Cloudflare routing against the build', () => {
     expect(await page.text()).toContain('Page not found')
   })
 
-  it('sends the same headers as vercel.json', async () => {
+  it('labels Markdown and agent files, keeps them out of search and caches assets', async () => {
     const markdown = await request('/posts/baby-swap.md')
     expect(markdown.headers.get('Content-Type')).toBe('text/markdown; charset=utf-8')
     expect(markdown.headers.get('X-Robots-Tag')).toBe('noindex')

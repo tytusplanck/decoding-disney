@@ -6,7 +6,7 @@ export interface Redirect {
   to: string
 }
 
-/** URLs that moved. vercel.json mirrors this list until the Vercel project is retired. */
+/** URLs that moved. Each becomes a permanent 301 in Cloudflare's _redirects file. */
 export const MOVED_URLS: readonly Redirect[] = [
   { from: '/lightning-lane-priority-planner', to: '/park-day-playbook/' },
   { from: '/lightning-lane-priority-planner/', to: '/park-day-playbook/' },

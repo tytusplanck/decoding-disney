@@ -25,12 +25,6 @@ export const SITEMAP_ROUTE = '/sitemap-index.xml'
 export const LLMS_ROUTE = '/llms.txt'
 export const LLMS_FULL_ROUTE = '/llms-full.txt'
 
-/**
- * True only when Vercel builds the site. Vercel's analytics scripts exist only on Vercel, so pages
- * include them only then. Remove this, and the scripts, when the Vercel project is retired.
- */
-export const BUILT_ON_VERCEL = process.env.VERCEL === '1'
-
 export const DEFAULT_OG_IMAGE_PATH = '/og/default-og.png'
 export const DEFAULT_OG_IMAGE_WIDTH = 1200
 export const DEFAULT_OG_IMAGE_HEIGHT = 630

@@ -45,7 +45,7 @@ describe('build artifacts', () => {
     for (const file of requiredFiles) {
       expect(existsSync(path.join(DIST_DIR, file)), file).toBe(true)
     }
-    // The old product route is now a redirect in vercel.json, not a page.
+    // The old product route is now a redirect (src/lib/redirects.ts), not a page.
     expect(existsSync(path.join(DIST_DIR, 'lightning-lane-priority-planner'))).toBe(false)
   })
 

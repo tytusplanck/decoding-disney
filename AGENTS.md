@@ -18,11 +18,11 @@ Agent responsibilities:
 
 - Stack: Astro + TypeScript + plain CSS with design tokens (`src/styles/tokens.css`).
 - Content location: `src/content/posts/<slug>/index.md` with an optional colocated cover image.
-- Deployment: moving from Vercel to Cloudflare Workers with static assets (no GitHub Actions
-  workflow is used). Until the DNS switch both hosts are configured: `vercel.json` for Vercel;
-  `wrangler.jsonc`, `public/_headers`, the build-generated `dist/_redirects` and `worker/index.ts`
-  for Cloudflare. Keep them in step; `tests/unit/hosting.test.ts` checks that they match.
-- Build command on both hosts: `npm run verify`. Cloudflare deploy command: `npx wrangler deploy`.
+- Deployment: Cloudflare Workers with static assets, built by Workers Builds on every push to
+  `main` (no GitHub Actions workflow is used). Hosting config: `wrangler.jsonc`, `public/_headers`,
+  the build-generated `dist/_redirects` and `worker/index.ts`.
+- Build command: `npm run verify`. Deploy command: `npx wrangler deploy`.
+- The domain is registered through Vercel, which only holds the registration; DNS is at Cloudflare.
 
 ## Non-Negotiable Quality Rules
 
@@ -82,7 +82,7 @@ Use focused checks while iterating, then always run full `npm run verify`.
   `npm run test:seo && npm run test:artifacts`
 - Routing/content rendering changes (`src/lib/posts.ts`, `src/pages/**`):
   `npm run test:unit && npm run test:smoke && npm run test:links`
-- Redirects, headers, hosting or agent files (`vercel.json`, `wrangler.jsonc`, `public/_headers`,
+- Redirects, headers, hosting or agent files (`wrangler.jsonc`, `public/_headers`,
   `src/lib/redirects.ts`, `worker/`, `src/lib/agents.ts`, `src/lib/product.ts`):
   `npm run build && npm run test:routing && npm run test:agents`
 - Content schema/frontmatter changes (`src/content.config.ts`, post frontmatter):
@@ -118,8 +118,8 @@ Use focused checks while iterating, then always run full `npm run verify`.
 - `test:smoke`: rendered output smoke checks for home/posts/feed/sitemap/404.
 - `test:links`: internal link integrity checks against built HTML.
 - `test:seo`: metadata regressions for canonical tags, OG tags, JSON-LD, robots, and manifest.
-- `test:routing`: redirects and headers on both hosts (`vercel.json`, and Cloudflare's rules run
-  in its local runtime), including every pre-redesign URL and Markdown negotiation.
+- `test:routing`: redirects and headers in Cloudflare's local runtime, including every
+  pre-redesign URL, every llms.txt link and Markdown negotiation.
 - `test:agents`: llms.txt, Markdown post copies, and identical product facts on every surface.
 
 ## Content Editing Rules
@@ -186,9 +186,8 @@ Before adding new dependencies:
 
 ## Hosting Expectations
 
-- Vercel and Cloudflare Workers Builds must stay aligned with local checks by using
-  `npm run verify`.
-- If a host's build fails, agents should:
+- Cloudflare Workers Builds must stay aligned with local checks by using `npm run verify`.
+- If the host's build fails, agents should:
   1. Reproduce locally with `npm run verify`.
   2. Fix the issue in source (not by bypassing gates).
   3. Re-run `npm run verify` before handoff.

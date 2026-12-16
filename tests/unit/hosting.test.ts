@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { MOVED_URLS, buildCloudflareRedirects } from '../../src/lib/redirects'
+import { buildCloudflareRedirects } from '../../src/lib/redirects'
 import { prefersMarkdown } from '../../worker/index'
 
 const root = process.cwd()
@@ -22,25 +22,6 @@ describe('Cloudflare redirects', () => {
     )
     // No pattern rules: /posts/:slug would also redirect /posts/<slug>.md.
     expect(file).not.toMatch(/[:*]/)
-  })
-
-  it('keeps vercel.json redirects and headers in step while both hosts exist', () => {
-    const vercel = JSON.parse(readFileSync(path.join(root, 'vercel.json'), 'utf8')) as {
-      redirects: { source: string; destination: string; statusCode: number }[]
-      headers: { headers: { key: string; value: string }[] }[]
-    }
-    const literal = vercel.redirects.filter((rule) => !rule.source.includes(':path'))
-    expect(literal.map(({ source, destination }) => ({ from: source, to: destination }))).toEqual(
-      MOVED_URLS
-    )
-    expect(literal.every((rule) => rule.statusCode === 301)).toBe(true)
-
-    const headersFile = readFileSync(path.join(root, 'public/_headers'), 'utf8')
-    for (const { headers } of vercel.headers) {
-      for (const { key, value } of headers) {
-        expect(headersFile, key).toContain(`${key}: ${value}`)
-      }
-    }
   })
 
   it('labels every plain-text file as UTF-8, which Cloudflare does not do by default', () => {

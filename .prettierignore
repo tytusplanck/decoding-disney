@@ -2,5 +2,4 @@ dist
 node_modules
 .astro
 Astro-migration-for-agent.md
-vercel.json
 .wrangler

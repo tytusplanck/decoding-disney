@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getPublishedPosts } from '../helpers/content'
-import { DIST_DIR, findJsonLdNode, readDist, readRoute, visibleText } from '../helpers/dist'
-import { compileRoutes, loadVercelConfig, resolveRequest } from '../../scripts/vercel-routing.ts'
+import { findJsonLdNode, readDist, readRoute, visibleText } from '../helpers/dist'
 import {
   PRODUCT,
   PRODUCT_EDITION_LABEL,
@@ -10,12 +9,6 @@ import {
   getProductRecord,
 } from '../../src/lib/product'
 import { INDEPENDENCE_NOTICE, SITE_ORIGIN } from '../../src/lib/site'
-
-const routes = compileRoutes(loadVercelConfig(process.cwd()))
-
-function markdownLinks(markdown: string): string[] {
-  return [...markdown.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map((match) => match[1])
-}
 
 function plainBody(markdown: string): string {
   return markdown.trim().replace(/\s+/g, ' ')
@@ -46,11 +39,6 @@ describe('agent-readable surfaces', () => {
     expect(llms).not.toMatch(/guarantee|training data|aggregateRating|methodology|trusted/i)
     // Lines stay single-line so agents can parse the list.
     expect(llms).not.toMatch(/\n\n\n/)
-
-    for (const url of markdownLinks(llms).filter((link) => link.startsWith(SITE_ORIGIN))) {
-      const pathname = new URL(url).pathname
-      expect(resolveRequest(routes, DIST_DIR, pathname).status, url).toBe(200)
-    }
   })
 
   it('publishes a Markdown copy of every post with only the author’s words and dates', () => {
