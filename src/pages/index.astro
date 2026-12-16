@@ -1,44 +1,167 @@
 ---
+import { Image } from 'astro:assets'
+import EditionStamp from '../components/EditionStamp.astro'
+import PostList from '../components/PostList.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
-import DateFormatter from '../components/DateFormatter.astro'
+import workbookPreview from '../assets/product/my-park-day-preview.png'
 import { getPublishedPostsSorted } from '../lib/posts'
-import { PRODUCT_ROUTE } from '../lib/product'
-import { SITE_DESCRIPTION, SITE_NAME, SITE_ORIGIN } from '../lib/site'
+import { PRODUCT, PRODUCT_ROUTE, PRODUCT_TAGLINE, isPurchasableOffer } from '../lib/product'
 import { buildHomePageJsonLd } from '../lib/seo'
+import {
+  ARTICLES_ROUTE,
+  NEWSLETTER_URL,
+  SITE_DESCRIPTION,
+  SITE_HOME_TITLE,
+  SITE_ORIGIN,
+  SITE_PROMISE,
+  SITE_PROMISE_LEDE,
+  START_ROUTE,
+} from '../lib/site'
+import { getTopicPath, getVisibleTopicsWithPosts } from '../lib/topics'
 
 const posts = await getPublishedPostsSorted()
-const siteOrigin = Astro.site?.toString() ?? SITE_ORIGIN
-const structuredData = JSON.stringify(buildHomePageJsonLd(siteOrigin))
+const latest = posts.slice(0, 5)
+const topics = await getVisibleTopicsWithPosts()
+const topicNames = new Map(topics.map(({ topic }) => [topic.id, topic.data.shortTitle]))
+const price = isPurchasableOffer(PRODUCT.offer) ? PRODUCT.offer.price.display : null
+const jsonLd = buildHomePageJsonLd(Astro.site?.toString() ?? SITE_ORIGIN)
 ---
 
-<BaseLayout title={SITE_NAME} description={SITE_DESCRIPTION}>
-  <main id="main-content" class="home-page">
-    <div class="home-shell">
-      <section class="home-intro" aria-labelledby="home-title">
-        <h1 id="home-title">Build a Lightning Lane plan you understand.</h1>
-        <p>
-          The Park Day Playbook turns attraction judgment into an advance plan, rope-drop strategy,
-          and clear next-target order for your park day.
-        </p>
-        <a href={PRODUCT_ROUTE}>Explore the Park Day Playbook</a>
-      </section>
+<BaseLayout title={SITE_HOME_TITLE} description={SITE_DESCRIPTION} jsonLd={jsonLd}>
+  <main id="main-content" class="home">
+    <section class="container home-intro" aria-labelledby="home-title">
+      <h1 id="home-title">{SITE_PROMISE}</h1>
+      <p class="lede">{SITE_PROMISE_LEDE}</p>
+      <p><a class="arrow-link" href={START_ROUTE}>Start here</a></p>
+    </section>
 
-      <section class="home-articles" id="articles" aria-labelledby="articles-title">
-        <h2 id="articles-title">Latest articles</h2>
-        <ul>
-          {
-            posts.map((post) => (
-              <li>
-                <a href={`/posts/${post.id}/`}>
-                  <span class="home-articles__title">{post.data.title}</span>
-                  <DateFormatter date={post.data.date} />
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </section>
-    </div>
+    <section class="container home-playbook" aria-labelledby="home-playbook-title">
+      <div class="home-playbook__panel">
+        <div class="home-playbook__text">
+          <h2 id="home-playbook-title">
+            {PRODUCT.name}{price && <span class="home-playbook__price"> · {price}</span>}
+          </h2>
+          <p class="home-playbook__tagline">{PRODUCT_TAGLINE}</p>
+          <p><EditionStamp /> <span class="meta">{PRODUCT.format}</span></p>
+          <p><a class="button" href={PRODUCT_ROUTE}>See the Playbook</a></p>
+        </div>
+        <div class="home-playbook__shot">
+          <Image
+            src={workbookPreview}
+            alt=""
+            widths={[360, 480, 640, 720]}
+            sizes="(min-width: 48rem) 22rem, calc(100vw - 4rem)"
+            loading="eager"
+            decoding="async"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="container section" aria-labelledby="home-topics-title">
+      <h2 id="home-topics-title">Topics</h2>
+      <ul class="topic-list" role="list">
+        {
+          topics.map(({ topic, posts: topicPosts }) => (
+            <li>
+              <a href={getTopicPath(topic.id)}>
+                <span>
+                  {topic.data.title}
+                  <small>
+                    {topicPosts.length} {topicPosts.length === 1 ? 'article' : 'articles'}
+                  </small>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="container section" aria-labelledby="home-latest-title">
+      <h2 id="home-latest-title">Latest articles</h2>
+      <PostList posts={latest} topicNames={topicNames} />
+      <p class="home-more"><a class="arrow-link" href={ARTICLES_ROUTE}>All articles</a></p>
+    </section>
+
+    {
+      NEWSLETTER_URL && (
+        <section class="container section" aria-labelledby="home-newsletter-title">
+          <h2 id="home-newsletter-title">Get new articles and edition notes</h2>
+          <p>
+            <a class="arrow-link" href={NEWSLETTER_URL}>
+              Subscribe free on Substack
+            </a>
+          </p>
+        </section>
+      )
+    }
   </main>
-  <script type="application/ld+json" is:inline set:html={structuredData} />
 </BaseLayout>
+
+<style>
+  .home {
+    padding-bottom: var(--space-16);
+  }
+
+  .home-intro {
+    display: grid;
+    gap: var(--space-3);
+    padding-block: var(--space-10) var(--space-8);
+  }
+
+  .home-playbook__panel {
+    display: grid;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    border: 1px solid var(--color-line);
+    border-left: var(--rule) solid var(--color-action);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .home-playbook__text {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+  }
+
+  .home-playbook__price {
+    font-weight: var(--weight-bold);
+  }
+
+  .home-playbook__tagline {
+    color: var(--color-ink);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+
+  .home-playbook__shot {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: #fff;
+    box-shadow: var(--shadow-device);
+  }
+
+  .home-playbook__shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+  }
+
+  @media (min-width: 48rem) {
+    .home-playbook__panel {
+      grid-template-columns: 1fr 22rem;
+      align-items: center;
+      padding: var(--space-8);
+    }
+  }
+
+  .home-more {
+    margin-top: var(--space-4);
+  }
+</style>

@@ -1,0 +1,37 @@
+{
+  "description": "Every URL the pre-redesign site served (from its sitemap, feed, llms.txt, robots.txt and HTML head), with what it must do now.",
+  "urls": [
+    { "path": "/", "status": 200 },
+    { "path": "/about/", "status": 200 },
+    { "path": "/about", "status": 301, "location": "/about/" },
+    {
+      "path": "/lightning-lane-priority-planner/",
+      "status": 301,
+      "location": "/park-day-playbook/"
+    },
+    {
+      "path": "/lightning-lane-priority-planner",
+      "status": 301,
+      "location": "/park-day-playbook/"
+    },
+    { "path": "/posts/90s-movies/", "status": 200 },
+    { "path": "/posts/baby-swap/", "status": 200 },
+    { "path": "/posts/best-stroller/", "status": 200 },
+    { "path": "/posts/nine-months/", "status": 200 },
+    { "path": "/posts/90s-movies", "status": 301, "location": "/posts/90s-movies/" },
+    { "path": "/posts/baby-swap", "status": 301, "location": "/posts/baby-swap/" },
+    { "path": "/posts/best-stroller", "status": 301, "location": "/posts/best-stroller/" },
+    { "path": "/posts/nine-months", "status": 301, "location": "/posts/nine-months/" },
+    { "path": "/posts/", "status": 301, "location": "/articles/" },
+    { "path": "/feed.xml", "status": 200 },
+    { "path": "/sitemap-index.xml", "status": 200 },
+    { "path": "/sitemap-0.xml", "status": 200 },
+    { "path": "/robots.txt", "status": 200 },
+    { "path": "/llms.txt", "status": 200 },
+    { "path": "/og/default-og.png", "status": 200 },
+    { "path": "/og/park-day-playbook.png", "status": 200 },
+    { "path": "/favicon.svg", "status": 200 },
+    { "path": "/favicon/site.webmanifest", "status": 200 },
+    { "path": "/favicon/favicon.ico", "status": 200 }
+  ]
+}

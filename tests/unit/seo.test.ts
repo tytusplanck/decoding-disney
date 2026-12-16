@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { PostEntry } from '../../src/lib/posts'
-import { buildArticleJsonLd, buildPostOpenGraph, buildProductPageJsonLd } from '../../src/lib/seo'
+import {
+  buildArticleJsonLd,
+  buildBreadcrumbListNode,
+  buildPostOpenGraph,
+  buildProductPageJsonLd,
+  serializeJsonLd,
+} from '../../src/lib/seo'
 import { PRODUCT, PRODUCT_FAQS, PRODUCT_SOCIAL_IMAGE } from '../../src/lib/product'
 import {
   DEFAULT_OG_IMAGE_ALT,
@@ -26,6 +32,8 @@ function makePost(data: Partial<PostEntry['data']> = {}): PostEntry {
       date: new Date('2026-01-15T00:00:00.000Z'),
       draft: false,
       author: { name: 'Tytus' },
+      topic: { collection: 'topics', id: 'babies-and-toddlers' },
+      playbook: 'end',
       ...data,
     },
   } as PostEntry
@@ -62,13 +70,53 @@ describe('post social metadata derivation', () => {
     expect(openGraph.imageAlt).toBe('A first-party photograph of a park-day stroller setup.')
   })
 
-  it('puts the derived social image into Article JSON-LD', () => {
+  it('puts the derived social image into BlogPosting JSON-LD', () => {
     const post = makePost()
     const openGraph = buildPostOpenGraph(post, SITE_ORIGIN, defaults)
     const jsonLd = buildArticleJsonLd(post, `${SITE_ORIGIN}/posts/test/`, openGraph.imageUrl)
 
+    expect(jsonLd['@type']).toBe('BlogPosting')
     expect(jsonLd.image).toBe(openGraph.imageUrl)
     expect(jsonLd.image).toBe(new URL(DEFAULT_OG_IMAGE_PATH, SITE_ORIGIN).toString())
+  })
+
+  it('uses the updated date as dateModified and a single-line description', () => {
+    const post = makePost({
+      excerpt: 'Line one.\nLine two.\n',
+      updatedDate: new Date('2026-02-01T00:00:00.000Z'),
+    })
+    const jsonLd = buildArticleJsonLd(post, `${SITE_ORIGIN}/posts/test/`, 'https://x.test/i.png')
+
+    expect(jsonLd.datePublished).toBe('2026-01-15T00:00:00.000Z')
+    expect(jsonLd.dateModified).toBe('2026-02-01T00:00:00.000Z')
+    expect(jsonLd.description).toBe('Line one. Line two.')
+  })
+})
+
+describe('breadcrumbs and serialization', () => {
+  it('numbers breadcrumb items from one with absolute URLs', () => {
+    const node = buildBreadcrumbListNode(
+      [
+        { name: 'Home', path: '/' },
+        { name: 'Babies and toddlers', path: '/topics/babies-and-toddlers/' },
+      ],
+      SITE_ORIGIN
+    )
+    expect(node.itemListElement).toEqual([
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Babies and toddlers',
+        item: `${SITE_ORIGIN}/topics/babies-and-toddlers/`,
+      },
+    ])
+  })
+
+  it('cannot close its script element from inside content', () => {
+    const serialized = serializeJsonLd({ headline: '</script><script>alert(1)</script>' })
+    expect(serialized).not.toContain('</script>')
+    expect(JSON.parse(serialized)).toEqual({ headline: '</script><script>alert(1)</script>' })
   })
 })
 
@@ -87,7 +135,9 @@ describe('product structured data', () => {
       price: 15,
       priceCurrency: 'USD',
       availability: 'https://schema.org/InStock',
+      seller: { '@type': 'Organization', name: 'DecodingTheParks' },
     })
+    expect(productNode?.brand).toEqual({ '@type': 'Brand', name: 'Decoding the Parks' })
     expect(JSON.stringify(productNode)).toContain(canonicalUrl)
     expect(productNode).not.toHaveProperty('review')
     expect(productNode).not.toHaveProperty('aggregateRating')

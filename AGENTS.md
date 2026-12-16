@@ -16,8 +16,9 @@ Agent responsibilities:
 
 ## Project Context
 
-- Stack: Astro + TypeScript + Tailwind.
-- Content location: `src/content/posts/<slug>/index.md` with an optional colocated cover image.
+- Stack: Astro + TypeScript + plain CSS with design tokens (`src/styles/tokens.css`).
+- Content location: `src/content/posts/<slug>/index.md` with an optional colocated cover image;
+  topic hubs in `src/content/topics/<topic>.md`.
 - Deployment: Vercel only (no GitHub Actions workflow is used).
 - Vercel build command: `npm run verify` (defined in `vercel.json`).
 
@@ -48,7 +49,12 @@ Use these files as single sources of truth:
 - `src/lib/site.ts`: site identity + default metadata constants.
 - `src/lib/seo.ts`: canonical URL, OG metadata, and JSON-LD derivation.
 - `src/lib/posts.ts`: post retrieval, draft filtering, sorting, static-path data.
-- `src/content/config.ts`: content schema/frontmatter validation.
+- `src/lib/topics.ts`: topic hubs and draft-hub visibility.
+- `src/lib/product.ts`: Park Day Playbook facts, offer, edition date and FAQs.
+- `src/lib/agents.ts`: llms.txt, llms-full.txt, Markdown twins and robots.txt.
+- `src/lib/pages.ts`: the registry of indexable pages that the sitemap is built from.
+- `src/styles/tokens.css`: colors, type scale, spacing, radius and shadows (light and dark).
+- `src/content.config.ts`: content schema/frontmatter validation.
 - `tests/helpers/content.ts`: test-side content filesystem parsing helpers.
 
 If logic in one of these domains appears in multiple files, refactor to the owner module
@@ -73,7 +79,9 @@ Use focused checks while iterating, then always run full `npm run verify`.
   `npm run test:seo && npm run test:artifacts`
 - Routing/content rendering changes (`src/lib/posts.ts`, `src/pages/**`):
   `npm run test:unit && npm run test:smoke && npm run test:links`
-- Content schema/frontmatter changes (`src/content/config.ts`, post frontmatter):
+- Redirects, headers or agent files (`vercel.json`, `src/lib/agents.ts`, `src/lib/product.ts`):
+  `npm run build && npm run test:routing && npm run test:agents`
+- Content schema/frontmatter changes (`src/content.config.ts`, post frontmatter):
   `npm run check && npm run test:unit`
 - Tooling/lint/config changes:
   `npm run lint && npm run check`
@@ -106,6 +114,8 @@ Use focused checks while iterating, then always run full `npm run verify`.
 - `test:smoke`: rendered output smoke checks for home/posts/feed/sitemap/404.
 - `test:links`: internal link integrity checks against built HTML.
 - `test:seo`: metadata regressions for canonical tags, OG tags, JSON-LD, robots, and manifest.
+- `test:routing`: `vercel.json` redirects and headers, including every pre-redesign URL.
+- `test:agents`: llms.txt, Markdown twins, and identical product facts on every surface.
 
 ## Content Editing Rules
 
@@ -116,12 +126,15 @@ When editing posts, agents must preserve schema validity:
   - `excerpt`
   - `date`
   - `author.name`
+  - `topic` (a file name in `src/content/topics/`)
 - Optional but supported frontmatter:
   - `coverImage` (colocated image path) and `coverImageAlt` (required together; alt must be nonempty and specific)
   - `updatedDate`
   - `draft`
   - `keywords`
   - `ogImage.url` (+ optional `width` and `height`)
+  - `takeaways` (1–5 sentences; drafted from the author's own words and approved by the owner)
+  - `playbook` (`end`, `inline` or `none`)
 - Keep slug folder structure consistent.
 - Do not require a cover image in each post folder. If a cover is present, colocate the file with the post and set both `coverImage` and meaningful `coverImageAlt`.
 - Start post section headings at `##` (do not jump from title directly to `###`).
@@ -131,6 +144,8 @@ If content changes were not requested, do not rewrite article voice or messaging
 ## Publishing Behavior
 
 - Posts with `draft: true` must never appear in generated routes, feed, or sitemap.
+- Topic hubs with `draft: true` must never appear in a production build, sitemap, or llms.txt.
+- TODO notes (`TodoNote`, topic `todo` lists) render in `npm run dev` only.
 - Agents must treat draft leakage as a blocking defect.
 - Home/share fallback OG image is `/og/default-og.png`; do not point OG defaults to favicon assets.
 

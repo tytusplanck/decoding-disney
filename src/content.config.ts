@@ -1,6 +1,23 @@
-import { defineCollection } from 'astro:content'
+import { defineCollection, reference } from 'astro:content'
 import { glob } from 'astro/loaders'
 import { z } from 'astro/zod'
+
+// Topic hubs: src/content/topics/<id>.md. The body is the hub introduction, written by Tytus.
+const topics = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/topics' }),
+  schema: z.object({
+    title: z.string().trim().min(1),
+    shortTitle: z.string().trim().min(1),
+    description: z.string().trim().min(1),
+    order: z.number().int(),
+    // Draft hubs appear only in `npm run dev`; they are never built, linked or listed in production.
+    draft: z.boolean().default(false),
+    // Show the Park Day Playbook card on the hub.
+    playbook: z.boolean().default(false),
+    // Notes for Tytus; shown only in `npm run dev`.
+    todo: z.array(z.string().trim().min(1)).default([]),
+  }),
+})
 
 const posts = defineCollection({
   // One folder per post: src/content/posts/<slug>/index.md, so the entry id is the slug.
@@ -28,6 +45,12 @@ const posts = defineCollection({
           })
           .optional(),
         keywords: z.array(z.string()).optional(),
+        // The hub this post belongs to; drives breadcrumbs, related posts and the topic filter.
+        topic: reference('topics'),
+        // Plain-language answers shown above the article and in its Markdown twin.
+        takeaways: z.array(z.string().trim().min(1)).min(1).max(5).optional(),
+        // Where the Park Day Playbook card appears: after the takeaways, at the end, or nowhere.
+        playbook: z.enum(['inline', 'end', 'none']).default('end'),
       })
       .superRefine((data, ctx) => {
         if (data.coverImage && !data.coverImageAlt) {
@@ -48,4 +71,4 @@ const posts = defineCollection({
       }),
 })
 
-export const collections = { posts }
+export const collections = { topics, posts }

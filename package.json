@@ -12,7 +12,7 @@
     "astro": "astro",
     "test": "npm run test:all",
     "test:all": "npm run test:unit && npm run build && npm run test:postbuild",
-    "test:postbuild": "vitest run tests/artifacts tests/smoke tests/links tests/seo",
+    "test:postbuild": "vitest run tests/artifacts tests/smoke tests/links tests/seo tests/routing tests/agents",
     "test:unit": "vitest run tests/unit",
     "test:artifacts": "vitest run tests/artifacts",
     "test:smoke": "vitest run tests/smoke",
@@ -27,10 +27,12 @@
     "format:check": "prettier . --check",
     "verify": "npm run lint && npm run format:check && npm run check && npm run test:all",
     "prepare": "husky",
-    "precommit:check": "lint-staged"
+    "precommit:check": "lint-staged",
+    "serve": "node scripts/serve.ts",
+    "test:routing": "vitest run tests/routing",
+    "test:agents": "vitest run tests/agents"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.8",
     "@vercel/analytics": "^1.5.0",
     "@vercel/speed-insights": "^1.2.0",
     "astro": "~7.3.8"
@@ -40,6 +42,7 @@
     "@astrojs/rss": "^4.0.20",
     "@typescript-eslint/eslint-plugin": "^8.54.0",
     "@typescript-eslint/parser": "^8.54.0",
+    "@vercel/routing-utils": "^6.6.2",
     "astro-eslint-parser": "^1.2.2",
     "eslint": "^9.39.2",
     "eslint-plugin-astro": "^1.5.0",

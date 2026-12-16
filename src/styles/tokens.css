@@ -1,0 +1,99 @@
+/*
+ * Design tokens: the only place colors, type, spacing, radius and shadows are defined.
+ * Light values are the brand system in docs/brand-system.md; dark values pass WCAG AA on --color-paper.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Color */
+  --color-ink: #111827;
+  --color-text: #4b5563;
+  --color-muted: #6b7280;
+  --color-paper: #ffffff;
+  --color-surface: #f9fafb;
+  --color-line: #e5e7eb;
+  --color-action: #1e3a8a;
+  --color-action-hover: #172554;
+  --color-on-action: #ffffff;
+  --color-selection: #eff6ff;
+  --color-selection-line: #93c5fd;
+  --color-warning-surface: #fef3c7;
+  --color-warning-text: #92400e;
+  --color-success-surface: #ecfdf5;
+  --color-success-text: #065f46;
+  --color-focus: #1e3a8a;
+
+  /* Type: system sans, no font downloads */
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif;
+  --text-xs: 0.8125rem; /* 13px */
+  --text-sm: 0.875rem; /* 14px */
+  --text-base: 1rem; /* 16px */
+  --text-body: 1.0625rem; /* 17px reading size */
+  --text-lg: 1.25rem; /* 20px */
+  --text-xl: 1.5rem; /* 24px */
+  --text-2xl: clamp(1.75rem, 1.45rem + 1.2vw, 2.125rem);
+  --text-3xl: clamp(2rem, 1.55rem + 1.9vw, 2.75rem);
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-body: 1.6;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+
+  /* Space: 4px grid */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Shape */
+  --radius: 4px;
+  --rule: 3px; /* the recommendation rule, shared with the workbook */
+  --shadow-device: 0 1px 2px rgb(17 24 39 / 0.06), 0 8px 24px rgb(17 24 39 / 0.08);
+
+  /* Layout */
+  --measure: 44rem;
+  --page: 72rem;
+  --gutter: clamp(1rem, 0.6rem + 1.6vw, 1.5rem);
+  --target: 44px;
+
+  /* Motion */
+  --duration: 120ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-ink: #f3f4f6;
+    --color-text: #b6bcc6;
+    --color-muted: #8b93a1;
+    --color-paper: #0f1115;
+    --color-surface: #171a20;
+    --color-line: #2a2f38;
+    --color-action: #a5bfff;
+    --color-action-hover: #c9d8ff;
+    --color-on-action: #0f1115;
+    --color-selection: #16213a;
+    --color-selection-line: #3b5aa8;
+    --color-warning-surface: #3a2a10;
+    --color-warning-text: #fcd9a0;
+    --color-success-surface: #0f2a20;
+    --color-success-text: #9be3c3;
+    --color-focus: #a5bfff;
+    --shadow-device: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration: 0ms;
+  }
+}

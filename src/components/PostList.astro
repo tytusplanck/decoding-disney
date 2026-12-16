@@ -1,0 +1,35 @@
+---
+import { getPostExcerpt, getPostPath, type PostEntry } from '../lib/posts'
+import DateFormatter from './DateFormatter.astro'
+
+interface Props {
+  posts: readonly PostEntry[]
+  /** Topic id to display name, for lists that mix topics. */
+  topicNames?: ReadonlyMap<string, string>
+  showExcerpt?: boolean
+  headingLevel?: 'h2' | 'h3'
+}
+
+const { posts, topicNames, showExcerpt = true, headingLevel = 'h3' } = Astro.props
+const Heading = headingLevel
+---
+
+<ul class="post-list" role="list">
+  {
+    posts.map((post) => {
+      const topicName = topicNames?.get(post.data.topic.id)
+      return (
+        <li data-topic={post.data.topic.id}>
+          <Heading class="post-list__title">
+            <a href={getPostPath(post.id)}>{post.data.title}</a>
+          </Heading>
+          {showExcerpt && <p class="post-list__excerpt">{getPostExcerpt(post)}</p>}
+          <p class="post-list__meta">
+            <DateFormatter date={post.data.date} format="short" />
+            {topicName && <span> · {topicName}</span>}
+          </p>
+        </li>
+      )
+    })
+  }
+</ul>

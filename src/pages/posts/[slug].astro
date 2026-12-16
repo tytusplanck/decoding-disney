@@ -1,45 +1,68 @@
 ---
 import { Image } from 'astro:assets'
 import { render } from 'astro:content'
+import Breadcrumbs from '../../components/Breadcrumbs.astro'
 import DateFormatter from '../../components/DateFormatter.astro'
-import PostTitle from '../../components/PostTitle.astro'
+import KeyTakeaways from '../../components/KeyTakeaways.astro'
+import PlaybookCard from '../../components/PlaybookCard.astro'
+import PostList from '../../components/PostList.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import { getPostStaticPathEntries, type PostEntry } from '../../lib/posts'
+import {
+  getPostExcerpt,
+  getPostMarkdownPath,
+  getPostPath,
+  getPostStaticPathEntries,
+  getRelatedPosts,
+  type PostEntry,
+} from '../../lib/posts'
+import { buildCanonicalUrl, buildPostOpenGraph, buildPostPageJsonLd } from '../../lib/seo'
 import {
   ABOUT_ROUTE,
+  ARTICLES_ROUTE,
   DEFAULT_OG_IMAGE_HEIGHT,
   DEFAULT_OG_IMAGE_PATH,
   DEFAULT_OG_IMAGE_WIDTH,
   SITE_NAME,
   SITE_ORIGIN,
 } from '../../lib/site'
-import { buildArticleJsonLd, buildCanonicalUrl, buildPostOpenGraph } from '../../lib/seo'
+import { getPostTopic, getTopicPath } from '../../lib/topics'
 
 export async function getStaticPaths() {
   return getPostStaticPathEntries()
 }
 
-const { entry } = Astro.props as { entry?: PostEntry }
-if (!entry) {
-  throw new Error('Post not found')
-}
-
-const { Content } = await render(entry)
+const { entry } = Astro.props as { entry: PostEntry }
+const { Content, headings } = await render(entry)
 const { data } = entry
-const pageTitle = `${data.title} | ${SITE_NAME}`
 const siteOrigin = Astro.site?.toString() ?? SITE_ORIGIN
-const canonicalUrl = buildCanonicalUrl(Astro.url.pathname, siteOrigin)
+const path = getPostPath(entry.id)
+const canonicalUrl = buildCanonicalUrl(path, siteOrigin)
+const description = getPostExcerpt(entry)
 const openGraph = buildPostOpenGraph(entry, siteOrigin, {
   path: DEFAULT_OG_IMAGE_PATH,
   width: DEFAULT_OG_IMAGE_WIDTH,
   height: DEFAULT_OG_IMAGE_HEIGHT,
 })
-const structuredData = JSON.stringify(buildArticleJsonLd(entry, canonicalUrl, openGraph.imageUrl))
+const topic = await getPostTopic(entry)
+const parent = topic
+  ? { name: topic.data.shortTitle, path: getTopicPath(topic.id) }
+  : { name: 'Articles', path: ARTICLES_ROUTE }
+const breadcrumbs = [{ name: 'Home', path: '/' }, parent, { name: data.title, path }]
+const jsonLd = buildPostPageJsonLd(
+  entry,
+  canonicalUrl,
+  openGraph.imageUrl,
+  breadcrumbs,
+  topic?.data.title
+)
+const sectionHeadings = headings.filter((heading) => heading.depth === 2)
+const related = await getRelatedPosts(entry)
+const showRail = sectionHeadings.length >= 2 || data.playbook !== 'none'
 ---
 
 <BaseLayout
-  title={pageTitle}
-  description={data.excerpt}
+  title={`${data.title} | ${SITE_NAME}`}
+  description={description}
   keywords={data.keywords}
   type="article"
   canonicalUrl={canonicalUrl}
@@ -50,46 +73,181 @@ const structuredData = JSON.stringify(buildArticleJsonLd(entry, canonicalUrl, op
   publishedTime={openGraph.publishedTime}
   modifiedTime={openGraph.modifiedTime}
   authorName={openGraph.authorName}
+  markdownPath={getPostMarkdownPath(entry.id)}
+  jsonLd={jsonLd}
 >
-  <main id="main-content" class="post-page">
-    <article class="post-article">
-      <header class="post-header">
-        <PostTitle>{data.title}</PostTitle>
-        <p class="post-byline">
-          By <a href={ABOUT_ROUTE}>{data.author.name}</a>
-          <span aria-hidden="true">·</span>
-          Published <DateFormatter date={data.date} />
-          {
-            data.updatedDate && (
-              <>
-                <span aria-hidden="true">·</span>
-                Updated <DateFormatter date={data.updatedDate} />
-              </>
-            )
-          }
-        </p>
-      </header>
+  <main id="main-content" class="page">
+    <div class="container post-layout">
+      <article class="post">
+        <header class="post__header">
+          <Breadcrumbs items={breadcrumbs} hideCurrent />
+          <h1>{data.title}</h1>
+          <p class="meta post__byline">
+            By <a href={ABOUT_ROUTE}>{data.author.name}</a>
+            <span aria-hidden="true">·</span>
+            Published <DateFormatter date={data.date} />
+            {
+              data.updatedDate && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <strong class="post__updated">
+                    Updated <DateFormatter date={data.updatedDate} />
+                  </strong>
+                </>
+              )
+            }
+          </p>
+        </header>
+
+        {data.takeaways && <KeyTakeaways items={data.takeaways} />}
+        {data.playbook === 'inline' && <PlaybookCard variant="inline" />}
+
+        {
+          data.coverImage && data.coverImageAlt && (
+            <figure class="post-cover">
+              <Image
+                src={data.coverImage}
+                alt={data.coverImageAlt}
+                widths={[390, 768, 1200]}
+                sizes="(min-width: 48rem) 44rem, calc(100vw - 2rem)"
+                loading="eager"
+                decoding="async"
+                fetchpriority="high"
+              />
+            </figure>
+          )
+        }
+
+        <div class="prose post__body">
+          <Content />
+        </div>
+
+        {data.playbook === 'end' && <PlaybookCard variant="end" />}
+      </article>
 
       {
-        data.coverImage && data.coverImageAlt && (
-          <figure class="post-cover">
-            <Image
-              src={data.coverImage}
-              alt={data.coverImageAlt}
-              widths={[390, 768, 1200]}
-              sizes="(max-width: 640px) calc(100vw - 2rem), (max-width: 1024px) calc(100vw - 3rem), 960px"
-              loading="eager"
-              decoding="async"
-              fetchpriority="high"
-            />
-          </figure>
+        showRail && (
+          <aside class="post-rail" aria-label="On this page">
+            <div class="post-rail__inner">
+              {sectionHeadings.length >= 2 && (
+                <nav aria-labelledby="toc-title">
+                  <p id="toc-title" class="post-rail__title">
+                    On this page
+                  </p>
+                  <ul role="list">
+                    {sectionHeadings.map((heading) => (
+                      <li>
+                        <a href={`#${heading.slug}`}>{heading.text}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
+              {data.playbook !== 'none' && <PlaybookCard variant="rail" headingLevel="p" />}
+            </div>
+          </aside>
         )
       }
+    </div>
 
-      <div class="post-body markdown">
-        <Content />
-      </div>
-    </article>
+    {
+      related.length > 0 && (
+        <section class="container section post-related" aria-labelledby="related-title">
+          <h2 id="related-title">
+            {topic ? `More on ${topic.data.shortTitle.toLowerCase()}` : 'More articles'}
+          </h2>
+          <PostList posts={related} showExcerpt={false} />
+          {topic && (
+            <p class="post-related__more">
+              <a class="arrow-link" href={getTopicPath(topic.id)}>
+                {topic.data.title}
+              </a>
+            </p>
+          )}
+        </section>
+      )
+    }
   </main>
-  <script type="application/ld+json" is:inline set:html={structuredData} />
 </BaseLayout>
+
+<style>
+  .post-layout {
+    display: grid;
+    gap: var(--space-10);
+  }
+
+  .post {
+    display: grid;
+    gap: var(--space-6);
+    min-width: 0;
+    max-width: var(--measure);
+  }
+
+  .post__header {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .post__updated {
+    color: var(--color-ink);
+    font-weight: var(--weight-semibold);
+  }
+
+  .post-cover img {
+    border-radius: var(--radius);
+  }
+
+  .post-rail {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .post-layout {
+      grid-template-columns: minmax(0, var(--measure)) 15rem;
+      justify-content: space-between;
+    }
+
+    .post-rail {
+      display: block;
+    }
+
+    .post-rail__inner {
+      position: sticky;
+      top: var(--space-6);
+      display: grid;
+      gap: var(--space-6);
+      padding-top: var(--space-16);
+      font-size: var(--text-sm);
+    }
+
+    .post-rail__title {
+      margin-bottom: var(--space-2);
+      color: var(--color-ink);
+      font-weight: var(--weight-heavy);
+    }
+
+    .post-rail ul {
+      display: grid;
+      gap: var(--space-2);
+      list-style: none;
+    }
+
+    .post-rail nav a {
+      color: var(--color-text);
+      text-decoration: none;
+    }
+
+    .post-rail nav a:hover {
+      color: var(--color-action);
+      text-decoration: underline;
+    }
+  }
+
+  .post-related {
+    max-width: var(--page);
+  }
+
+  .post-related__more {
+    margin-top: var(--space-4);
+  }
+</style>

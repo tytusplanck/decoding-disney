@@ -3,7 +3,9 @@
 ## Brand hierarchy
 
 Decoding Disney is the brand. The Park Day Playbook is a product made by Decoding Disney,
-not a separate sub-brand. Use the same voice, wordmark, typography, color roles, and layout logic
+not a separate sub-brand. On Etsy, the shop (`DecodingTheParks`) and the product files carry the
+name Decoding the Parks, so the site names that shop wherever it helps a buyer, and Product
+structured data uses Decoding the Parks as the brand and DecodingTheParks as the seller. Use the same voice, wordmark, typography, color roles, and layout logic
 across the blog, product page, social artwork, and spreadsheet.
 
 ## Voice
@@ -46,6 +48,10 @@ The wordmark is `Decoding Disney.` The final period is required.
 | Warning text            | `#92400E` | Text and icons on warning surfaces               |
 | Success surface         | `#ECFDF5` | Confirmed and successfully completed states      |
 | Success text            | `#065F46` | Text and icons on success surfaces               |
+
+The website's light and dark values, type scale, spacing and radius live in
+`src/styles/tokens.css`, which is the only place the site defines them. Dark mode follows the
+reader's system setting.
 
 Blue is the primary interactive and product accent. Amber is only for warnings, caution, or an
 exceptional priority state. Green is only for an actual success or confirmed state. Do not use

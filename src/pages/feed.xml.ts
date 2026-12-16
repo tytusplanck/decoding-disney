@@ -1,6 +1,6 @@
 import rss from '@astrojs/rss'
 import type { APIContext } from 'astro'
-import { getPublishedPostsSorted } from '../lib/posts'
+import { getPostExcerpt, getPostPath, getPublishedPostsSorted } from '../lib/posts'
 import { SITE_DESCRIPTION, SITE_NAME } from '../lib/site'
 
 export async function GET(context: APIContext) {
@@ -11,9 +11,9 @@ export async function GET(context: APIContext) {
     site: context.site!,
     items: posts.map((post) => ({
       title: post.data.title,
-      description: post.data.excerpt,
+      description: getPostExcerpt(post),
       pubDate: post.data.date,
-      link: `/posts/${post.id}/`,
+      link: getPostPath(post.id),
     })),
   })
 }

@@ -1,6 +1,7 @@
 ---
 import Header from '../components/Header.astro'
 import Footer from '../components/Footer.astro'
+import JsonLd from '../components/JsonLd.astro'
 import Analytics from '@vercel/analytics/astro'
 import SpeedInsights from '@vercel/speed-insights/astro'
 import { buildCanonicalUrl } from '../lib/seo'
@@ -9,11 +10,13 @@ import {
   DEFAULT_OG_IMAGE_ALT,
   DEFAULT_OG_IMAGE_PATH,
   DEFAULT_OG_IMAGE_WIDTH,
+  FEED_ROUTE,
   SITE_DESCRIPTION,
   SITE_NAME,
+  SITE_ORIGIN,
+  type ActivePage,
 } from '../lib/site'
 import '../styles/global.css'
-import '../styles/markdown.css'
 
 interface Props {
   title?: string
@@ -28,8 +31,12 @@ interface Props {
   publishedTime?: string
   modifiedTime?: string
   authorName?: string
-  showHeader?: boolean
   noindex?: boolean
+  /** Path of a Markdown version of this page, advertised to agents with rel="alternate". */
+  markdownPath?: string
+  jsonLd?: unknown
+  activePage?: ActivePage
+  hideFooterPlaybook?: boolean
 }
 
 const {
@@ -45,13 +52,15 @@ const {
   publishedTime,
   modifiedTime,
   authorName,
-  showHeader = true,
   noindex = false,
-} = Astro.props as Props
-const canonicalUrl =
-  precomputedCanonicalUrl ??
-  (Astro.site ? buildCanonicalUrl(Astro.url.pathname, Astro.site.toString()) : undefined)
-const ogImage = Astro.site ? new URL(rawOgImage, Astro.site).toString() : rawOgImage
+  markdownPath,
+  jsonLd,
+  activePage,
+  hideFooterPlaybook = false,
+} = Astro.props
+const siteOrigin = Astro.site?.toString() ?? SITE_ORIGIN
+const canonicalUrl = precomputedCanonicalUrl ?? buildCanonicalUrl(Astro.url.pathname, siteOrigin)
+const ogImage = new URL(rawOgImage, siteOrigin).toString()
 ---
 
 <!doctype html>
@@ -59,22 +68,34 @@ const ogImage = Astro.site ? new URL(rawOgImage, Astro.site).toString() : rawOgI
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <title>{title}</title>
     <meta name="description" content={description} />
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
     {authorName && <meta name="author" content={authorName} />}
     {keywords.length ? <meta name="keywords" content={keywords.join(', ')} /> : null}
+    {
+      markdownPath && (
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href={markdownPath}
+          title={`${title} (Markdown)`}
+        />
+      )
+    }
+    <link rel="alternate" type="application/rss+xml" href={FEED_ROUTE} title={SITE_NAME} />
 
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
-    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content={String(ogImageWidth)} />
     <meta property="og:image:height" content={String(ogImageHeight)} />
     {ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
     <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="en_US" />
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
     {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
     {authorName && <meta property="article:author" content={authorName} />}
@@ -85,24 +106,23 @@ const ogImage = Astro.site ? new URL(rawOgImage, Astro.site).toString() : rawOgI
     <meta name="twitter:image" content={ogImage} />
     {ogImageAlt && <meta name="twitter:image:alt" content={ogImageAlt} />}
 
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png" />
     <link rel="manifest" href="/favicon/site.webmanifest" />
     <link rel="shortcut icon" href="/favicon/favicon.ico" />
-    <meta name="msapplication-TileColor" content="#ffffff" />
-    <meta name="theme-color" content="#ffffff" />
-    <link rel="alternate" type="application/rss+xml" href="/feed.xml" />
+    {jsonLd !== undefined && <JsonLd data={jsonLd} />}
     <Analytics mode="production" />
     <SpeedInsights />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
-    <div class="site-shell">
-      {showHeader && <Header />}
-      <slot />
-    </div>
-    <Footer />
+    <Header activePage={activePage} />
+    <slot />
+    <Footer hidePlaybook={hideFooterPlaybook} />
   </body>
 </html>

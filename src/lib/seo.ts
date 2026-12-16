@@ -1,11 +1,19 @@
-import type { PostEntry } from './posts'
-import { isPurchasableOffer, type ProductConfig, type ProductFaq } from './product'
+import { getPostExcerpt, getPostModifiedDate, type PostEntry } from './post-meta'
+import {
+  PRODUCT_BRAND,
+  PRODUCT_SELLER,
+  isPurchasableOffer,
+  type ProductConfig,
+  type ProductFaq,
+} from './product'
 import {
   ABOUT_ROUTE,
   AUTHOR_DESCRIPTION,
   AUTHOR_NAME,
+  AUTHOR_SAME_AS,
   DEFAULT_OG_IMAGE_ALT,
   SITE_DESCRIPTION,
+  SITE_LANGUAGE,
   SITE_NAME,
 } from './site'
 
@@ -25,30 +33,16 @@ export interface PostOpenGraph {
   authorName?: string
 }
 
-export interface ArticleJsonLd {
+export type JsonLdNode = Record<string, unknown>
+
+export interface JsonLdGraph {
   '@context': 'https://schema.org'
-  '@type': 'Article'
-  headline: string
-  description: string
-  datePublished: string
-  dateModified: string
-  image: string
-  mainEntityOfPage: string
-  author?: {
-    '@type': 'Person'
-    name: string
-    url: string
-  }
-  publisher?: {
-    '@type': 'Person'
-    name: string
-    url: string
-  }
+  '@graph': JsonLdNode[]
 }
 
-export interface ProductPageJsonLd {
-  '@context': 'https://schema.org'
-  '@graph': Record<string, unknown>[]
+export interface BreadcrumbItem {
+  name: string
+  path: string
 }
 
 function buildAbsoluteUrl(pathname: string, siteOrigin: string): string {
@@ -65,15 +59,56 @@ export function buildCanonicalUrl(pathname: string, siteOrigin: string): string 
   return buildAbsoluteUrl(normalizeCanonicalPath(pathname), siteOrigin)
 }
 
+function graph(nodes: JsonLdNode[]): JsonLdGraph {
+  return { '@context': 'https://schema.org', '@graph': nodes }
+}
+
+function websiteId(siteOrigin: string): string {
+  return `${buildCanonicalUrl('/', siteOrigin)}#website`
+}
+
+function authorId(siteOrigin: string): string {
+  return `${buildCanonicalUrl(ABOUT_ROUTE, siteOrigin)}#author`
+}
+
+function authorReference(siteOrigin: string) {
+  return {
+    '@type': 'Person' as const,
+    '@id': authorId(siteOrigin),
+    name: AUTHOR_NAME,
+    url: buildCanonicalUrl(ABOUT_ROUTE, siteOrigin),
+  }
+}
+
+function personNode(siteOrigin: string): JsonLdNode {
+  return {
+    ...authorReference(siteOrigin),
+    description: AUTHOR_DESCRIPTION,
+    ...(AUTHOR_SAME_AS.length ? { sameAs: [...AUTHOR_SAME_AS] } : {}),
+  }
+}
+
+function websiteNode(siteOrigin: string): JsonLdNode {
+  const homeUrl = buildCanonicalUrl('/', siteOrigin)
+  return {
+    '@type': 'WebSite',
+    '@id': websiteId(siteOrigin),
+    name: SITE_NAME,
+    url: homeUrl,
+    description: SITE_DESCRIPTION,
+    inLanguage: SITE_LANGUAGE,
+    publisher: { '@id': authorId(siteOrigin) },
+  }
+}
+
 export function buildPostOpenGraph(
   post: PostEntry,
   siteOrigin: string,
   defaults: OpenGraphDefaults
 ): PostOpenGraph {
-  const modifiedDate = post.data.updatedDate ?? post.data.date
   const shared = {
     publishedTime: post.data.date.toISOString(),
-    modifiedTime: modifiedDate.toISOString(),
+    modifiedTime: getPostModifiedDate(post).toISOString(),
     authorName: post.data.author.name,
   }
 
@@ -106,97 +141,134 @@ export function buildPostOpenGraph(
   }
 }
 
+/** schema.org BreadcrumbList; the visible breadcrumb trail must use the same items. */
+export function buildBreadcrumbListNode(
+  items: readonly BreadcrumbItem[],
+  siteOrigin: string
+): JsonLdNode {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: buildCanonicalUrl(item.path, siteOrigin),
+    })),
+  }
+}
+
 export function buildArticleJsonLd(
   post: PostEntry,
   canonicalUrl: string,
-  ogImageUrl: string
-): ArticleJsonLd {
-  const modifiedDate = post.data.updatedDate ?? post.data.date
-  const authorUrl = new URL(ABOUT_ROUTE, canonicalUrl).toString()
-  const author = post.data.author?.name
-    ? { '@type': 'Person' as const, name: post.data.author.name, url: authorUrl }
-    : undefined
+  ogImageUrl: string,
+  options: { section?: string } = {}
+): JsonLdNode {
+  const siteOrigin = new URL(canonicalUrl).origin
   return {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
+    '@type': 'BlogPosting',
+    '@id': `${canonicalUrl}#article`,
     headline: post.data.title,
-    description: post.data.excerpt,
+    description: getPostExcerpt(post),
     datePublished: post.data.date.toISOString(),
-    dateModified: modifiedDate.toISOString(),
+    dateModified: getPostModifiedDate(post).toISOString(),
     image: ogImageUrl,
+    url: canonicalUrl,
     mainEntityOfPage: canonicalUrl,
-    author,
-    publisher: author,
+    inLanguage: SITE_LANGUAGE,
+    ...(options.section ? { articleSection: options.section } : {}),
+    ...(post.data.keywords?.length ? { keywords: post.data.keywords.join(', ') } : {}),
+    author: authorReference(siteOrigin),
+    publisher: { '@id': authorId(siteOrigin) },
+    isPartOf: { '@id': websiteId(siteOrigin) },
   }
 }
 
-export function buildHomePageJsonLd(siteOrigin: string): ProductPageJsonLd {
-  const homeUrl = buildCanonicalUrl('/', siteOrigin)
-  const authorUrl = buildCanonicalUrl(ABOUT_ROUTE, siteOrigin)
-
-  return {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'WebSite',
-        '@id': `${homeUrl}#website`,
-        name: SITE_NAME,
-        url: homeUrl,
-        description: SITE_DESCRIPTION,
-        publisher: { '@id': `${authorUrl}#author` },
-      },
-      {
-        '@type': 'Person',
-        '@id': `${authorUrl}#author`,
-        name: AUTHOR_NAME,
-        url: authorUrl,
-        description: AUTHOR_DESCRIPTION,
-      },
-    ],
-  }
+export function buildPostPageJsonLd(
+  post: PostEntry,
+  canonicalUrl: string,
+  ogImageUrl: string,
+  breadcrumbs: readonly BreadcrumbItem[],
+  section?: string
+): JsonLdGraph {
+  const siteOrigin = new URL(canonicalUrl).origin
+  return graph([
+    buildArticleJsonLd(post, canonicalUrl, ogImageUrl, { section }),
+    buildBreadcrumbListNode(breadcrumbs, siteOrigin),
+  ])
 }
 
-export function buildAboutPageJsonLd(siteOrigin: string): ProductPageJsonLd {
+export function buildHomePageJsonLd(siteOrigin: string): JsonLdGraph {
+  return graph([websiteNode(siteOrigin), personNode(siteOrigin)])
+}
+
+export function buildAboutPageJsonLd(siteOrigin: string): JsonLdGraph {
   const aboutUrl = buildCanonicalUrl(ABOUT_ROUTE, siteOrigin)
 
-  return {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'AboutPage',
-        '@id': `${aboutUrl}#page`,
-        name: `About ${SITE_NAME}`,
-        url: aboutUrl,
-        mainEntity: `${aboutUrl}#author`,
+  return graph([
+    {
+      '@type': 'AboutPage',
+      '@id': `${aboutUrl}#page`,
+      name: `About ${SITE_NAME}`,
+      url: aboutUrl,
+      mainEntity: authorId(siteOrigin),
+      isPartOf: { '@id': websiteId(siteOrigin) },
+    },
+    personNode(siteOrigin),
+  ])
+}
+
+export function buildCollectionPageJsonLd(input: {
+  name: string
+  description: string
+  canonicalUrl: string
+  items: readonly { name: string; path: string }[]
+  breadcrumbs?: readonly BreadcrumbItem[]
+}): JsonLdGraph {
+  const siteOrigin = new URL(input.canonicalUrl).origin
+  const nodes: JsonLdNode[] = [
+    {
+      '@type': 'CollectionPage',
+      '@id': `${input.canonicalUrl}#page`,
+      name: input.name,
+      description: input.description,
+      url: input.canonicalUrl,
+      inLanguage: SITE_LANGUAGE,
+      isPartOf: { '@id': websiteId(siteOrigin) },
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: input.items.map((item, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: item.name,
+          url: buildCanonicalUrl(item.path, siteOrigin),
+        })),
       },
-      {
-        '@type': 'Person',
-        '@id': `${aboutUrl}#author`,
-        name: AUTHOR_NAME,
-        url: aboutUrl,
-        description: AUTHOR_DESCRIPTION,
-      },
-    ],
+    },
+  ]
+  if (input.breadcrumbs?.length) {
+    nodes.push(buildBreadcrumbListNode(input.breadcrumbs, siteOrigin))
   }
+  return graph(nodes)
 }
 
 export function buildProductPageJsonLd(
   product: ProductConfig,
   faqs: readonly ProductFaq[],
   canonicalUrl: string,
-  socialImageUrl: string
-): ProductPageJsonLd {
-  const productNode: Record<string, unknown> = {
+  socialImageUrl: string,
+  screenshotUrls: readonly string[] = []
+): JsonLdGraph {
+  const productNode: JsonLdNode = {
     '@type': 'Product',
     '@id': `${canonicalUrl}#product`,
     name: product.name,
     description: product.description,
     url: canonicalUrl,
-    image: socialImageUrl,
+    image: [socialImageUrl, ...screenshotUrls],
     category: 'Walt Disney World planning spreadsheet',
     brand: {
       '@type': 'Brand',
-      name: 'Decoding Disney',
+      name: PRODUCT_BRAND,
     },
   }
 
@@ -207,25 +279,35 @@ export function buildProductPageJsonLd(
       price: product.offer.price.amount,
       priceCurrency: product.offer.price.currency,
       availability: 'https://schema.org/InStock',
+      seller: {
+        '@type': 'Organization',
+        name: PRODUCT_SELLER.name,
+        ...(PRODUCT_SELLER.shopUrl ? { url: PRODUCT_SELLER.shopUrl } : {}),
+      },
     }
   }
 
-  return {
-    '@context': 'https://schema.org',
-    '@graph': [
-      productNode,
-      {
-        '@type': 'FAQPage',
-        '@id': `${canonicalUrl}#faq`,
-        mainEntity: faqs.map((faq) => ({
-          '@type': 'Question',
-          name: faq.question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: faq.answer,
-          },
-        })),
-      },
-    ],
-  }
+  return graph([
+    productNode,
+    {
+      '@type': 'FAQPage',
+      '@id': `${canonicalUrl}#faq`,
+      mainEntity: faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    },
+  ])
+}
+
+/** Serialize JSON-LD for an inline script without letting content close the script element. */
+export function serializeJsonLd(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
 }

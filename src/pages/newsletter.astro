@@ -1,0 +1,49 @@
+---
+import TodoNote from '../components/TodoNote.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { isNewsletterOpen } from '../lib/pages'
+import { ARTICLES_ROUTE, FEED_ROUTE, NEWSLETTER_URL, SITE_NAME } from '../lib/site'
+
+const open = isNewsletterOpen()
+const description = open
+  ? `New ${SITE_NAME} articles and Park Day Playbook edition notes by email. Free.`
+  : `The ${SITE_NAME} newsletter is not open yet. Follow new articles with the RSS feed.`
+---
+
+<BaseLayout title={`Newsletter | ${SITE_NAME}`} description={description} noindex={!open}>
+  <main id="main-content" class="container container--narrow page">
+    <header class="page-header">
+      <h1>Newsletter</h1>
+      {
+        open ? (
+          <p class="lede">New articles and Park Day Playbook edition notes by email. Free.</p>
+        ) : (
+          <p class="lede">The newsletter isn’t open yet.</p>
+        )
+      }
+    </header>
+
+    <TodoNote
+      items={[
+        'Paste your Substack subscribe URL into NEWSLETTER_URL in src/lib/site.ts. The page, the home page and Start here update themselves.',
+      ]}
+    />
+
+    {
+      open && NEWSLETTER_URL ? (
+        <p>
+          <a class="button" href={NEWSLETTER_URL}>
+            Subscribe on Substack
+          </a>
+        </p>
+      ) : (
+        <div class="stack">
+          <p>
+            Until it opens, follow new articles with the <a href={FEED_ROUTE}>RSS feed</a>, or
+            browse <a href={ARTICLES_ROUTE}>every article</a>.
+          </p>
+        </div>
+      )
+    }
+  </main>
+</BaseLayout>

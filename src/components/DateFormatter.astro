@@ -1,14 +1,12 @@
 ---
+import { formatDate } from '../lib/site'
+
 interface Props {
   date: Date
+  format?: 'long' | 'short'
 }
 
-const { date } = Astro.props as Props
-const formatted = new Intl.DateTimeFormat('en-US', {
-  month: 'long',
-  day: 'numeric',
-  year: 'numeric',
-}).format(date)
+const { date, format = 'long' } = Astro.props
 ---
 
-<time datetime={date.toISOString()}>{formatted}</time>
+<time datetime={date.toISOString()}>{formatDate(date, format)}</time>

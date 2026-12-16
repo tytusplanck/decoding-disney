@@ -1,7 +1,19 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { getPublishedPosts } from '../helpers/content'
+import { getPublishedPosts, getPublishedTopics } from '../helpers/content'
+import {
+  extractJsonLdNodes,
+  fileRoute,
+  findCanonicalHref,
+  findJsonLdNode,
+  findMetaContent,
+  getTitle,
+  listHtmlFiles,
+  readDist,
+  readRoute,
+  visibleText,
+} from '../helpers/dist'
 import {
   ABOUT_ROUTE,
   AUTHOR_NAME,
@@ -22,242 +34,214 @@ import {
   PRODUCT_SOCIAL_IMAGE,
 } from '../../src/lib/product'
 
-const DIST_DIR = path.resolve(process.cwd(), 'dist')
 const ASTRO_CONFIG_PATH = path.resolve(process.cwd(), 'astro.config.mjs')
+const AUTHOR_URL = `${SITE_ORIGIN}${ABOUT_ROUTE}`
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-function parseAttributes(tag: string): Map<string, string> {
-  const attributes = new Map<string, string>()
-  const attrPattern = /([a-zA-Z:-]+)=(["'])([\s\S]*?)\2/g
-  let match: RegExpExecArray | null
-
-  while ((match = attrPattern.exec(tag)) !== null) {
-    attributes.set(match[1], match[3])
-  }
-
-  return attributes
-}
-
-function findMetaContent(
-  html: string,
-  key: 'name' | 'property',
-  value: string
-): string | undefined {
-  const tagPattern = /<meta\b[^>]*>/gi
-  let tagMatch: RegExpExecArray | null
-
-  while ((tagMatch = tagPattern.exec(html)) !== null) {
-    const attrs = parseAttributes(tagMatch[0])
-    if (attrs.get(key) === value) {
-      return attrs.get('content')
-    }
-  }
-
-  return undefined
-}
-
-function findCanonicalHref(html: string): string | undefined {
-  const linkPattern = /<link\b[^>]*>/gi
-  let tagMatch: RegExpExecArray | null
-
-  while ((tagMatch = linkPattern.exec(html)) !== null) {
-    const attrs = parseAttributes(tagMatch[0])
-    if (attrs.get('rel') === 'canonical') {
-      return attrs.get('href')
-    }
-  }
-
-  return undefined
-}
-
-function extractArticleJsonLd(html: string): Record<string, unknown> | undefined {
-  const scriptPattern = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi
-  let scriptMatch: RegExpExecArray | null
-
-  while ((scriptMatch = scriptPattern.exec(html)) !== null) {
-    const text = scriptMatch[1].trim()
-    try {
-      const parsed = JSON.parse(text) as Record<string, unknown>
-      if (parsed['@type'] === 'Article') {
-        return parsed
-      }
-    } catch {
-      // Ignore malformed script blocks and continue scanning.
-    }
-  }
-
-  return undefined
-}
-
-function extractJsonLd(html: string): Record<string, unknown>[] {
-  const values: Record<string, unknown>[] = []
-  const scriptPattern = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi
-  let scriptMatch: RegExpExecArray | null
-
-  while ((scriptMatch = scriptPattern.exec(html)) !== null) {
-    try {
-      values.push(JSON.parse(scriptMatch[1].trim()) as Record<string, unknown>)
-    } catch {
-      // Malformed JSON-LD is asserted by the expected graph checks below.
-    }
-  }
-
-  return values
+function indexablePages(): { route: string; html: string }[] {
+  return listHtmlFiles()
+    .map((file) => ({ route: fileRoute(file), html: readFileSync(file, 'utf8') }))
+    .filter(({ html }) => findMetaContent(html, 'name', 'robots') === 'index, follow')
 }
 
 describe('seo metadata regression checks', () => {
-  it('renders canonical and social metadata on home page', () => {
-    const homeHtml = readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8')
-    const canonical = findCanonicalHref(homeHtml)
-    const ogUrl = findMetaContent(homeHtml, 'property', 'og:url')
-    const ogImage = findMetaContent(homeHtml, 'property', 'og:image')
-    const ogImageWidth = findMetaContent(homeHtml, 'property', 'og:image:width')
-    const ogImageHeight = findMetaContent(homeHtml, 'property', 'og:image:height')
-    const ogImageAlt = findMetaContent(homeHtml, 'property', 'og:image:alt')
-    const twitterImage = findMetaContent(homeHtml, 'name', 'twitter:image')
-    const twitterImageAlt = findMetaContent(homeHtml, 'name', 'twitter:image:alt')
+  it('gives every indexable page a unique title, description and self-referencing canonical', () => {
+    const pages = indexablePages()
+    expect(pages.length).toBeGreaterThan(8)
+    const titles = new Set<string>()
+    const descriptions = new Set<string>()
 
-    expect(canonical).toBe(`${SITE_ORIGIN}/`)
-    expect(ogUrl).toBe(canonical)
-    expect(ogImage).toBe(new URL(DEFAULT_OG_IMAGE_PATH, SITE_ORIGIN).toString())
-    expect(ogImageWidth).toBe(String(DEFAULT_OG_IMAGE_WIDTH))
-    expect(ogImageHeight).toBe(String(DEFAULT_OG_IMAGE_HEIGHT))
-    expect(ogImageAlt).toBe(DEFAULT_OG_IMAGE_ALT)
-    expect(twitterImage).toBe(ogImage)
-    expect(twitterImageAlt).toBe(DEFAULT_OG_IMAGE_ALT)
+    for (const { route, html } of pages) {
+      const title = getTitle(html)
+      const description = findMetaContent(html, 'name', 'description')
+      expect(title, route).toBeTruthy()
+      expect(description, route).toBeTruthy()
+      expect(description!.length, route).toBeGreaterThan(40)
+      expect(titles.has(title!), `duplicate title on ${route}`).toBe(false)
+      expect(descriptions.has(description!), `duplicate description on ${route}`).toBe(false)
+      titles.add(title!)
+      descriptions.add(description!)
 
-    const graph = extractJsonLd(homeHtml)
-      .flatMap((entry) => (Array.isArray(entry['@graph']) ? entry['@graph'] : [entry]))
-      .filter(
-        (entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null
+      expect(findCanonicalHref(html), route).toBe(`${SITE_ORIGIN}${route}`)
+      expect(findMetaContent(html, 'property', 'og:url'), route).toBe(`${SITE_ORIGIN}${route}`)
+      expect(findMetaContent(html, 'property', 'og:title'), route).toBe(title)
+      expect(findMetaContent(html, 'property', 'og:image'), route).toMatch(
+        new RegExp(`^${escapeRegExp(SITE_ORIGIN)}/`)
       )
-    const website = graph.find((entry) => entry['@type'] === 'WebSite')
-    const author = graph.find((entry) => entry['@type'] === 'Person')
-
-    expect(website?.name).toBe(SITE_NAME)
-    expect(website?.url).toBe(`${SITE_ORIGIN}/`)
-    expect(author?.name).toBe(AUTHOR_NAME)
-    expect(author?.url).toBe(`${SITE_ORIGIN}${ABOUT_ROUTE}`)
-  })
-
-  it('renders canonical, article, and structured metadata on post pages', () => {
-    for (const post of getPublishedPosts()) {
-      const postHtml = readFileSync(path.join(DIST_DIR, 'posts', post.slug, 'index.html'), 'utf8')
-      const canonical = findCanonicalHref(postHtml)
-      const description = findMetaContent(postHtml, 'name', 'description')
-      const ogUrl = findMetaContent(postHtml, 'property', 'og:url')
-      const ogImage = findMetaContent(postHtml, 'property', 'og:image')
-      const ogImageWidth = findMetaContent(postHtml, 'property', 'og:image:width')
-      const ogImageHeight = findMetaContent(postHtml, 'property', 'og:image:height')
-      const ogImageAlt = findMetaContent(postHtml, 'property', 'og:image:alt')
-      const articleAuthor = findMetaContent(postHtml, 'property', 'article:author')
-      const keywordsMeta = findMetaContent(postHtml, 'name', 'keywords')
-      const jsonLd = extractArticleJsonLd(postHtml)
-
-      expect(canonical?.includes(`/posts/${post.slug}`)).toBe(true)
-      expect(ogUrl).toBe(canonical)
-      expect(description).toBe(post.data.excerpt)
-      expect(ogImage?.startsWith(`${SITE_ORIGIN}/`)).toBe(true)
-
-      const ogImageData = post.data.ogImage as
-        | { width?: number; height?: number; url?: string }
-        | undefined
-      if (ogImageData?.url) {
-        expect(ogImageWidth).toBe(String(ogImageData.width ?? DEFAULT_OG_IMAGE_WIDTH))
-        expect(ogImageHeight).toBe(String(ogImageData.height ?? DEFAULT_OG_IMAGE_HEIGHT))
-      } else if (
-        typeof post.data.coverImage === 'string' &&
-        post.data.coverImage.trim().length > 0
-      ) {
-        expect(Number(ogImageWidth)).toBeGreaterThan(0)
-        expect(Number(ogImageHeight)).toBeGreaterThan(0)
-        expect(ogImageAlt).toBe(post.data.coverImageAlt)
-      } else {
-        expect(ogImage).toBe(new URL(DEFAULT_OG_IMAGE_PATH, SITE_ORIGIN).toString())
-        expect(ogImageWidth).toBe(String(DEFAULT_OG_IMAGE_WIDTH))
-        expect(ogImageHeight).toBe(String(DEFAULT_OG_IMAGE_HEIGHT))
-        expect(ogImageAlt).toBe(DEFAULT_OG_IMAGE_ALT)
-      }
-
-      expect(articleAuthor).toBe((post.data.author as { name: string }).name)
-
-      if (Array.isArray(post.data.keywords) && post.data.keywords.length > 0) {
-        expect(keywordsMeta).toBe(post.data.keywords.join(', '))
-      } else {
-        expect(keywordsMeta).toBeUndefined()
-      }
-
-      expect(jsonLd?.headline).toBe(post.data.title)
-      expect(jsonLd?.description).toBe(post.data.excerpt)
-      expect(jsonLd?.image).toBe(ogImage)
-      expect(String(jsonLd?.mainEntityOfPage).includes(`/posts/${post.slug}`)).toBe(true)
-      expect(jsonLd?.author).toEqual({
-        '@type': 'Person',
-        name: AUTHOR_NAME,
-        url: `${SITE_ORIGIN}${ABOUT_ROUTE}`,
-      })
+      expect(findMetaContent(html, 'name', 'twitter:card'), route).toBe('summary_large_image')
+      expect(html, route).toMatch(/<html lang="en">/)
     }
   })
 
-  it('renders canonical author identity on the About page', () => {
-    const html = readFileSync(path.join(DIST_DIR, 'about', 'index.html'), 'utf8')
-    const canonical = findCanonicalHref(html)
-    const graph = extractJsonLd(html)
-      .flatMap((entry) => (Array.isArray(entry['@graph']) ? entry['@graph'] : [entry]))
-      .filter(
-        (entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null
-      )
-    const aboutPage = graph.find((entry) => entry['@type'] === 'AboutPage')
-    const author = graph.find((entry) => entry['@type'] === 'Person')
+  it('parses every JSON-LD block on every page', () => {
+    for (const file of listHtmlFiles()) {
+      const html = readFileSync(file, 'utf8')
+      expect(() => extractJsonLdNodes(html), file).not.toThrow()
+      for (const node of extractJsonLdNodes(html)) {
+        expect(typeof node['@type'], file).toBe('string')
+      }
+    }
+  })
 
-    expect(canonical).toBe(`${SITE_ORIGIN}${ABOUT_ROUTE}`)
-    expect(aboutPage?.mainEntity).toBe(`${SITE_ORIGIN}${ABOUT_ROUTE}#author`)
+  it('renders site identity on the home page', () => {
+    const homeHtml = readRoute('/')
+    expect(findCanonicalHref(homeHtml)).toBe(`${SITE_ORIGIN}/`)
+    expect(findMetaContent(homeHtml, 'property', 'og:image')).toBe(
+      new URL(DEFAULT_OG_IMAGE_PATH, SITE_ORIGIN).toString()
+    )
+    expect(findMetaContent(homeHtml, 'property', 'og:image:width')).toBe(
+      String(DEFAULT_OG_IMAGE_WIDTH)
+    )
+    expect(findMetaContent(homeHtml, 'property', 'og:image:height')).toBe(
+      String(DEFAULT_OG_IMAGE_HEIGHT)
+    )
+    expect(findMetaContent(homeHtml, 'property', 'og:image:alt')).toBe(DEFAULT_OG_IMAGE_ALT)
+    expect(findMetaContent(homeHtml, 'name', 'twitter:image:alt')).toBe(DEFAULT_OG_IMAGE_ALT)
+    expect(findMetaContent(homeHtml, 'name', 'twitter:image')).toBe(
+      findMetaContent(homeHtml, 'property', 'og:image')
+    )
+
+    const website = findJsonLdNode(homeHtml, 'WebSite')
+    const author = findJsonLdNode(homeHtml, 'Person')
+    expect(website?.name).toBe(SITE_NAME)
+    expect(website?.url).toBe(`${SITE_ORIGIN}/`)
     expect(author?.name).toBe(AUTHOR_NAME)
-    expect(author?.url).toBe(canonical)
+    expect(author?.url).toBe(AUTHOR_URL)
+  })
+
+  it('renders BlogPosting and BreadcrumbList data that match each post page', () => {
+    for (const post of getPublishedPosts()) {
+      const route = `/posts/${post.slug}/`
+      const html = readRoute(route)
+      const canonical = findCanonicalHref(html)
+      const ogImage = findMetaContent(html, 'property', 'og:image')
+      const excerpt = (post.data.excerpt as string).trim().replace(/\s+/g, ' ')
+
+      expect(canonical).toBe(`${SITE_ORIGIN}${route}`)
+      expect(findMetaContent(html, 'name', 'description')).toBe(excerpt)
+      expect(findMetaContent(html, 'property', 'og:type')).toBe('article')
+      const ogImageData = post.data.ogImage as { width?: number; height?: number } | undefined
+      if (ogImageData) {
+        expect(findMetaContent(html, 'property', 'og:image:width')).toBe(
+          String(ogImageData.width ?? DEFAULT_OG_IMAGE_WIDTH)
+        )
+        expect(findMetaContent(html, 'property', 'og:image:height')).toBe(
+          String(ogImageData.height ?? DEFAULT_OG_IMAGE_HEIGHT)
+        )
+      } else if (post.coverImagePath) {
+        expect(Number(findMetaContent(html, 'property', 'og:image:width'))).toBeGreaterThan(0)
+        expect(Number(findMetaContent(html, 'property', 'og:image:height'))).toBeGreaterThan(0)
+        expect(findMetaContent(html, 'property', 'og:image:alt')).toBe(post.data.coverImageAlt)
+      } else {
+        expect(ogImage).toBe(new URL(DEFAULT_OG_IMAGE_PATH, SITE_ORIGIN).toString())
+        expect(findMetaContent(html, 'property', 'og:image:width')).toBe(
+          String(DEFAULT_OG_IMAGE_WIDTH)
+        )
+        expect(findMetaContent(html, 'property', 'og:image:height')).toBe(
+          String(DEFAULT_OG_IMAGE_HEIGHT)
+        )
+        expect(findMetaContent(html, 'property', 'og:image:alt')).toBe(DEFAULT_OG_IMAGE_ALT)
+      }
+      expect(findMetaContent(html, 'property', 'article:author')).toBe(
+        (post.data.author as { name: string }).name
+      )
+      const published = new Date(post.data.date as string).toISOString()
+      expect(findMetaContent(html, 'property', 'article:published_time')).toBe(published)
+
+      if (Array.isArray(post.data.keywords) && post.data.keywords.length > 0) {
+        expect(findMetaContent(html, 'name', 'keywords')).toBe(post.data.keywords.join(', '))
+      } else {
+        expect(findMetaContent(html, 'name', 'keywords')).toBeUndefined()
+      }
+
+      const article = findJsonLdNode(html, 'BlogPosting')
+      expect(article?.headline).toBe(post.data.title)
+      expect(article?.description).toBe(excerpt)
+      expect(article?.image).toBe(ogImage)
+      expect(article?.mainEntityOfPage).toBe(canonical)
+      expect(article?.datePublished).toBe(published)
+      expect(article?.dateModified).toBe(
+        new Date((post.data.updatedDate ?? post.data.date) as string).toISOString()
+      )
+      expect(article?.author).toEqual({
+        '@type': 'Person',
+        '@id': `${AUTHOR_URL}#author`,
+        name: AUTHOR_NAME,
+        url: AUTHOR_URL,
+      })
+
+      // The visible trail lists the same ancestors as the structured trail.
+      const breadcrumb = findJsonLdNode(html, 'BreadcrumbList')
+      const items = breadcrumb?.itemListElement as { name: string; item: string }[]
+      expect(items.map((item) => item.item)).toEqual([
+        `${SITE_ORIGIN}/`,
+        `${SITE_ORIGIN}/topics/${post.data.topic}/`,
+        canonical,
+      ])
+      const nav = html.match(/<nav class="breadcrumbs"[\s\S]*?<\/nav>/)?.[0] ?? ''
+      expect(visibleText(nav)).toBe(items.map((item) => item.name).join(' '))
+    }
+  })
+
+  it('renders CollectionPage data on hubs and the articles index', () => {
+    for (const topic of getPublishedTopics()) {
+      const html = readRoute(`/topics/${topic.id}/`)
+      const page = findJsonLdNode(html, 'CollectionPage')
+      expect(page?.name).toBe(topic.data.title)
+      const list = (page?.mainEntity as { itemListElement: { url: string }[] }).itemListElement
+      const expected = getPublishedPosts().filter((post) => post.data.topic === topic.id)
+      expect(list).toHaveLength(expected.length)
+      expect(findJsonLdNode(html, 'BreadcrumbList')).toBeDefined()
+    }
+    const articles = findJsonLdNode(readRoute('/articles/'), 'CollectionPage')
+    const list = (articles?.mainEntity as { itemListElement: unknown[] }).itemListElement
+    expect(list).toHaveLength(getPublishedPosts().length)
+  })
+
+  it('renders canonical author identity on the About page', () => {
+    const html = readRoute(ABOUT_ROUTE)
+    const aboutPage = findJsonLdNode(html, 'AboutPage')
+    const author = findJsonLdNode(html, 'Person')
+
+    expect(findCanonicalHref(html)).toBe(AUTHOR_URL)
+    expect(aboutPage?.mainEntity).toBe(`${AUTHOR_URL}#author`)
+    expect(author?.name).toBe(AUTHOR_NAME)
+    expect(author?.url).toBe(AUTHOR_URL)
   })
 
   it('keeps robots and web manifest SEO assets valid', () => {
-    const robots = readFileSync(path.join(DIST_DIR, 'robots.txt'), 'utf8')
-    const manifestRaw = readFileSync(path.join(DIST_DIR, 'favicon', 'site.webmanifest'), 'utf8')
-    const manifest = JSON.parse(manifestRaw) as {
+    const robots = readDist('robots.txt')
+    const manifest = JSON.parse(readDist('favicon/site.webmanifest')) as {
       name: string
       short_name: string
       icons: Array<{ src: string }>
     }
 
     expect(robots).toContain(`Sitemap: ${SITE_ORIGIN}/sitemap-index.xml`)
-    expect(robots).not.toMatch(/Disallow:\s*\/lightning-lane-priority-planner\/?/i)
-    expect(robots).not.toMatch(/User-agent:\s*OAI-SearchBot[\s\S]*?Disallow:\s*\//i)
+    expect(robots).not.toMatch(/^Disallow:\s*\S/m)
+    expect(robots).toMatch(/User-agent: \*\nAllow: \//)
+    for (const crawler of ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'ClaudeBot', 'PerplexityBot']) {
+      expect(robots).toContain(`User-agent: ${crawler}`)
+    }
     expect(manifest.name).toBe(SITE_NAME)
     expect(manifest.short_name).toBe('DecodingDisney')
     expect(manifest.icons.every((icon) => icon.src.startsWith('/favicon/'))).toBe(true)
   })
 
   it('renders complete product metadata and evidence-based structured data', () => {
-    const html = readFileSync(
-      path.join(DIST_DIR, PRODUCT_ROUTE.replaceAll('/', ''), 'index.html'),
-      'utf8'
-    )
-    const canonical = findCanonicalHref(html)
-    const title = html.match(/<title>(.*?)<\/title>/i)?.[1]
-    const jsonLd = extractJsonLd(html)
-    const graph = jsonLd
-      .flatMap((entry) => (Array.isArray(entry['@graph']) ? entry['@graph'] : [entry]))
-      .filter(
-        (entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null
-      )
-    const product = graph.find((entry) => entry['@type'] === 'Product')
-    const faq = graph.find((entry) => entry['@type'] === 'FAQPage')
-    const breadcrumb = graph.find((entry) => entry['@type'] === 'BreadcrumbList')
+    const html = readRoute(PRODUCT_ROUTE)
+    const product = findJsonLdNode(html, 'Product')
+    const faq = findJsonLdNode(html, 'FAQPage')
 
-    expect(canonical).toBe(`${SITE_ORIGIN}${PRODUCT_ROUTE}`)
-    expect(title).toBe(PRODUCT_META_TITLE)
+    expect(findCanonicalHref(html)).toBe(`${SITE_ORIGIN}${PRODUCT_ROUTE}`)
+    expect(getTitle(html)).toBe(PRODUCT_META_TITLE)
     expect(findMetaContent(html, 'name', 'description')).toBe(PRODUCT_DESCRIPTION)
     expect(findMetaContent(html, 'property', 'og:title')).toBe(PRODUCT_META_TITLE)
     expect(findMetaContent(html, 'property', 'og:description')).toBe(PRODUCT_DESCRIPTION)
+    expect(findMetaContent(html, 'name', 'twitter:image:alt')).toBe(PRODUCT_SOCIAL_IMAGE.alt)
     expect(findMetaContent(html, 'property', 'og:image')).toBe(
       new URL(PRODUCT_SOCIAL_IMAGE.path, SITE_ORIGIN).toString()
     )
@@ -268,46 +252,53 @@ describe('seo metadata regression checks', () => {
       String(PRODUCT_SOCIAL_IMAGE.height)
     )
     expect(findMetaContent(html, 'property', 'og:image:alt')).toBe(PRODUCT_SOCIAL_IMAGE.alt)
-    expect(findMetaContent(html, 'name', 'twitter:image:alt')).toBe(PRODUCT_SOCIAL_IMAGE.alt)
 
+    expect(PRODUCT.offer.state).toBe('available')
+    for (const key of ['deliveryMethod', 'refundPolicy', 'updatePolicy']) {
+      expect(product).not.toHaveProperty(key)
+    }
     expect(product?.name).toBe(PRODUCT.name)
     expect(product?.description).toBe(PRODUCT_DESCRIPTION)
-    expect(PRODUCT.offer.state).toBe('available')
-    const offer = product?.offers as Record<string, unknown> | undefined
-    expect(offer).toEqual({
+    expect(product?.brand).toEqual({ '@type': 'Brand', name: 'Decoding the Parks' })
+    expect(product?.offers).toEqual({
       '@type': 'Offer',
       url: PRODUCT_ETSY_LISTING_URL,
       price: 15,
       priceCurrency: 'USD',
       availability: 'https://schema.org/InStock',
+      seller: { '@type': 'Organization', name: 'DecodingTheParks' },
     })
-    // The visible purchase link and price match the structured Offer; only Offer.url leaves the site.
+    const images = product?.image as string[]
+    expect(images[0]).toBe(new URL(PRODUCT_SOCIAL_IMAGE.path, SITE_ORIGIN).toString())
+    expect(images.length).toBeGreaterThanOrEqual(2)
+    // The visible purchase link and price match the structured Offer.
     expect(html).toContain(`href="${PRODUCT_ETSY_LISTING_URL}"`)
     expect(html).toContain('Buy on Etsy — $15')
-    expect(product).not.toHaveProperty('review')
-    expect(product).not.toHaveProperty('aggregateRating')
-    expect(product).not.toHaveProperty('deliveryMethod')
-    expect(product).not.toHaveProperty('refundPolicy')
-    expect(product).not.toHaveProperty('updatePolicy')
-    expect(JSON.stringify(product)).not.toMatch(/rating|review|priceValidUntil|shipping/i)
-    expect(faq).toBeDefined()
-    expect(breadcrumb).toBeUndefined()
-    expect(html).not.toContain('aria-label="Breadcrumb"')
+    // No reviews, ratings or shipping claims until real ones exist and are shown on the page.
+    for (const key of ['review', 'aggregateRating', 'priceValidUntil', 'shippingDetails']) {
+      expect(JSON.stringify(product)).not.toContain(`"${key}"`)
+      expect(JSON.stringify(product?.offers)).not.toContain(`"${key}"`)
+    }
+    expect(findJsonLdNode(html, 'BreadcrumbList')).toBeUndefined()
 
-    const faqEntities = faq?.mainEntity as Array<{
-      name: string
-      acceptedAnswer: { text: string }
-    }>
-    expect(PRODUCT_FAQS).toHaveLength(2)
-    expect(faqEntities).toHaveLength(PRODUCT_FAQS.length)
+    const questions = faq?.mainEntity as { name: string; acceptedAnswer: { text: string } }[]
+    expect(questions).toHaveLength(PRODUCT_FAQS.length)
     for (const item of PRODUCT_FAQS) {
-      expect(faqEntities).toContainEqual({
+      expect(questions).toContainEqual({
         '@type': 'Question',
         name: item.question,
         acceptedAnswer: { '@type': 'Answer', text: item.answer },
       })
-      expect(html).toContain(item.question)
-      expect(html).toContain(item.answer)
+      expect(visibleText(html)).toContain(item.question)
+      expect(visibleText(html)).toContain(item.answer)
+    }
+  })
+
+  it('uses FAQPage only where the questions are shown', () => {
+    for (const file of listHtmlFiles()) {
+      const html = readFileSync(file, 'utf8')
+      if (fileRoute(file) === PRODUCT_ROUTE) continue
+      expect(findJsonLdNode(html, 'FAQPage'), file).toBeUndefined()
     }
   })
 

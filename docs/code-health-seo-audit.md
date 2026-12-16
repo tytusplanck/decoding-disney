@@ -1,5 +1,9 @@
 # Code health and SEO audit
 
+> Historical note from before the December 2026 redesign. The current module owners, routes and
+> structured data are listed in `README.md` under "Site architecture"; the sections below that
+> describe architecture have been updated to match.
+
 This note records a focused corrective pass on article imagery, article rendering,
 verification, typography, and documentation. It does not change the approved
 homepage or Lightning Lane Playbook layout.
@@ -32,31 +36,38 @@ image, product OG image, and favicon assets were left in place.
 Policy lives in `src/lib/**`. Pages and layouts consume derived values; they do
 not invent metadata.
 
-| Concern                                            | Owner                          |
-| -------------------------------------------------- | ------------------------------ |
-| Site identity, author, default OG constants        | `src/lib/site.ts`              |
-| Canonical URLs, Open Graph derivation, JSON-LD     | `src/lib/seo.ts`               |
-| Post retrieval and draft filtering                 | `src/lib/posts.ts`             |
-| Product copy, coming-soon state, FAQ, social image | `src/lib/product.ts`           |
-| Content schema                                     | `src/content/config.ts`        |
-| HTML meta tags                                     | `src/layouts/BaseLayout.astro` |
+| Concern                                             | Owner                          |
+| --------------------------------------------------- | ------------------------------ |
+| Site identity, author, routes, default OG constants | `src/lib/site.ts`              |
+| Canonical URLs, Open Graph derivation, JSON-LD      | `src/lib/seo.ts`               |
+| Post retrieval and draft filtering                  | `src/lib/posts.ts`             |
+| Topic hubs and draft hubs                           | `src/lib/topics.ts`            |
+| Product facts, offer, edition, FAQ, social image    | `src/lib/product.ts`           |
+| llms.txt, Markdown twins, robots.txt                | `src/lib/agents.ts`            |
+| Sitemap page registry                               | `src/lib/pages.ts`             |
+| Content schema                                      | `src/content.config.ts`        |
+| HTML meta tags                                      | `src/layouts/BaseLayout.astro` |
 
 Current JSON-LD by route:
 
 - Home: `WebSite` and `Person`.
 - About: `AboutPage` and `Person`.
-- Articles: `Article`, with `image` set to the derived social image.
-- Lightning Lane Playbook: `Product` and `FAQPage`. No `Offer`, review, rating,
-  delivery, or refund node while the product is coming soon.
+- Articles: `BlogPosting` (with `datePublished` and `dateModified`) and
+  `BreadcrumbList`.
+- Topic hubs and the articles index: `CollectionPage` and `BreadcrumbList`.
+- Park Day Playbook (`/park-day-playbook/`): `Product` with an `Offer` (15 USD,
+  Etsy listing URL) and `FAQPage` for the questions shown on the page. No review
+  or rating nodes.
 
 Discovery files:
 
-- `/sitemap-index.xml` and `/sitemap-0.xml` include published posts, About, and
-  the product route.
+- `/sitemap-index.xml` and `/sitemap-0.xml` list every indexable page with a
+  `lastmod` date.
 - `/feed.xml` includes published posts (title, excerpt, date, link; no cover
   enclosure).
-- `/llms.txt` is a compact retrieval aid. Visible pages, structured data, the
-  sitemap, and RSS remain canonical.
+- `/llms.txt`, `/llms-full.txt`, a Markdown twin of each article
+  (`/posts/<slug>.md`), and `/park-day-playbook.md` and `.json` are retrieval
+  aids. Visible pages, structured data, the sitemap, and RSS remain canonical.
 
 Draft posts are excluded from routes, the feed, and the sitemap.
 

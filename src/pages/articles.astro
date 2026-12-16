@@ -1,0 +1,143 @@
+---
+import PostList from '../components/PostList.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { getPostPath, getPublishedPostsSorted } from '../lib/posts'
+import { buildCanonicalUrl, buildCollectionPageJsonLd } from '../lib/seo'
+import { ARTICLES_ROUTE, SITE_NAME, SITE_ORIGIN } from '../lib/site'
+import { getTopicPath, getVisibleTopicsWithPosts } from '../lib/topics'
+
+const posts = await getPublishedPostsSorted()
+const topics = (await getVisibleTopicsWithPosts()).filter(({ posts: list }) => list.length > 0)
+const topicNames = new Map(topics.map(({ topic }) => [topic.id, topic.data.shortTitle]))
+const canonicalUrl = buildCanonicalUrl(ARTICLES_ROUTE, Astro.site?.toString() ?? SITE_ORIGIN)
+const title = 'Articles'
+const description = `Every ${SITE_NAME} article on planning Walt Disney World, newest first, filterable by topic.`
+const jsonLd = buildCollectionPageJsonLd({
+  name: title,
+  description,
+  canonicalUrl,
+  items: posts.map((post) => ({ name: post.data.title, path: getPostPath(post.id) })),
+})
+
+// Zero-JavaScript filter: one radio per topic hides list items from other topics with :has().
+const filterCss = topics
+  .map(
+    ({ topic }) =>
+      `.articles:has(#filter-${topic.id}:checked) .post-list li:not([data-topic="${topic.id}"]){display:none}`
+  )
+  .join('')
+---
+
+<BaseLayout
+  title={`${title} | ${SITE_NAME}`}
+  description={description}
+  canonicalUrl={canonicalUrl}
+  jsonLd={jsonLd}
+  activePage="articles"
+>
+  <main id="main-content" class="container page articles">
+    <header class="page-header">
+      <h1>{title}</h1>
+      <p class="lede">Every article, newest first.</p>
+    </header>
+
+    {
+      topics.length > 0 && (
+        <fieldset class="filter">
+          <legend>Filter by topic</legend>
+          <div class="filter__options">
+            <input type="radio" name="topic" id="filter-all" value="all" checked />
+            <label for="filter-all">All</label>
+            {topics.map(({ topic, posts: list }) => (
+              <>
+                <input type="radio" name="topic" id={`filter-${topic.id}`} value={topic.id} />
+                <label for={`filter-${topic.id}`}>
+                  {topic.data.shortTitle} <span class="filter__count">({list.length})</span>
+                </label>
+              </>
+            ))}
+          </div>
+        </fieldset>
+      )
+    }
+
+    <PostList posts={posts} topicNames={topicNames} headingLevel="h2" />
+
+    <section class="section" aria-labelledby="hubs-title">
+      <h2 id="hubs-title">Topic guides</h2>
+      <ul class="topic-list" role="list">
+        {
+          topics.map(({ topic }) => (
+            <li>
+              <a href={getTopicPath(topic.id)}>
+                <span>
+                  {topic.data.title}
+                  <small>{topic.data.description}</small>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </main>
+  <style is:inline set:html={filterCss}></style>
+</BaseLayout>
+
+<style>
+  .filter {
+    margin-bottom: var(--space-6);
+    border: 0;
+  }
+
+  .filter legend {
+    margin-bottom: var(--space-2);
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+  }
+
+  .filter__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .filter input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .filter label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--target);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+  }
+
+  .filter input:checked + label {
+    border-color: var(--color-action);
+    background: var(--color-selection);
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px var(--color-action);
+  }
+
+  .filter input:focus-visible + label {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .filter__count {
+    color: var(--color-muted);
+    font-weight: var(--weight-medium);
+  }
+</style>

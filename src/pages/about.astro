@@ -1,12 +1,19 @@
 ---
-import Header from '../components/Header.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
-import { ABOUT_ROUTE, AUTHOR_NAME, INDEPENDENCE_NOTICE, SITE_NAME, SITE_ORIGIN } from '../lib/site'
+import { PRODUCT_ROUTE, PRODUCT_SELLER_NOTE } from '../lib/product'
+import {
+  ABOUT_ROUTE,
+  AUTHOR_NAME,
+  DISCLOSURES_ROUTE,
+  INDEPENDENCE_NOTICE,
+  SITE_NAME,
+  SITE_ORIGIN,
+} from '../lib/site'
 import { buildAboutPageJsonLd, buildCanonicalUrl } from '../lib/seo'
 
 const siteOrigin = Astro.site?.toString() ?? SITE_ORIGIN
 const canonicalUrl = buildCanonicalUrl(ABOUT_ROUTE, siteOrigin)
-const structuredData = JSON.stringify(buildAboutPageJsonLd(siteOrigin))
+const jsonLd = buildAboutPageJsonLd(siteOrigin)
 const description =
   'How Tytus researches, writes, and updates Decoding Disney as an independent Walt Disney World planning resource.'
 ---
@@ -16,11 +23,11 @@ const description =
   description={description}
   canonicalUrl={canonicalUrl}
   authorName={AUTHOR_NAME}
-  showHeader={false}
+  jsonLd={jsonLd}
+  activePage="about"
 >
-  <Header activePage="about" />
-  <main id="main-content" class="about-page">
-    <article class="page-shell">
+  <main id="main-content" class="container container--narrow page">
+    <article class="prose about">
       <h1>About Decoding Disney</h1>
       <p class="page-lede">
         I’m {AUTHOR_NAME}. I use Decoding Disney to explain the practical choices behind my family’s
@@ -45,12 +52,25 @@ const description =
         The Playbook applies that same judgment to advance selections, entrance-specific rope drop,
         early first taps, burner Lightning Lanes, and what to book next. It is a planning resource;
         it does not make reservations or read live inventory. The Playbook is available as a digital
-        download on Etsy.
+        download on Etsy. {PRODUCT_SELLER_NOTE}
       </p>
+      <p><a class="arrow-link" href={PRODUCT_ROUTE}>See the Park Day Playbook</a></p>
 
       <h2>Independence</h2>
       <p>{INDEPENDENCE_NOTICE}</p>
+      <p><a href={DISCLOSURES_ROUTE}>Disclosures and privacy</a></p>
     </article>
   </main>
-  <script type="application/ld+json" is:inline set:html={structuredData} />
 </BaseLayout>
+
+<style>
+  .about h1 {
+    font-size: var(--text-3xl);
+  }
+
+  .about .page-lede {
+    color: var(--color-ink);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+</style>

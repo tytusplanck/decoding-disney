@@ -1,18 +1,75 @@
 ---
-import { PRODUCT_ROUTE } from '../lib/product'
-import { ABOUT_ROUTE, CONTACT_EMAIL, INDEPENDENCE_NOTICE, SITE_NAME } from '../lib/site'
+import { PRODUCT, PRODUCT_ROUTE, PRODUCT_TAGLINE, isPurchasableOffer } from '../lib/product'
+import {
+  ABOUT_ROUTE,
+  ARTICLES_ROUTE,
+  CONTACT_EMAIL,
+  DISCLOSURES_ROUTE,
+  FEED_ROUTE,
+  INDEPENDENCE_NOTICE,
+  NEWSLETTER_ROUTE,
+  SITE_NAME,
+  START_ROUTE,
+} from '../lib/site'
+import { getTopicPath, getVisibleTopics } from '../lib/topics'
 
+interface Props {
+  /** Hide the one-line Playbook entry, for the product page itself. */
+  hidePlaybook?: boolean
+}
+
+const { hidePlaybook = false } = Astro.props
+const topics = await getVisibleTopics()
+const price = isPurchasableOffer(PRODUCT.offer) ? ` · ${PRODUCT.offer.price.display}` : ''
 const currentYear = new Date().getFullYear()
 ---
 
 <footer class="site-footer">
-  <div class="site-footer__inner">
-    <div class="site-footer__links" aria-label="Footer navigation">
-      <a href={PRODUCT_ROUTE}>Park Day Playbook</a>
-      <a href={ABOUT_ROUTE}>About and methodology</a>
-      <a href={`mailto:${CONTACT_EMAIL}`}>Contact and product support</a>
+  {
+    !hidePlaybook && (
+      <div class="site-footer__playbook">
+        <p class="container">
+          <a href={PRODUCT_ROUTE}>{`${PRODUCT.name}${price}`}</a>: {PRODUCT_TAGLINE}
+        </p>
+      </div>
+    )
+  }
+  <div class="container site-footer__inner">
+    <div class="site-footer__columns">
+      <nav aria-labelledby="footer-site">
+        <h2 id="footer-site">Decoding Disney</h2>
+        <ul>
+          <li><a href={START_ROUTE}>Start here</a></li>
+          <li><a href={ARTICLES_ROUTE}>All articles</a></li>
+          <li><a href={PRODUCT_ROUTE}>{PRODUCT.name}</a></li>
+          <li><a href={NEWSLETTER_ROUTE}>Newsletter</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-topics">
+        <h2 id="footer-topics">Topics</h2>
+        <ul>
+          {
+            topics.map((topic) => (
+              <li>
+                <a href={getTopicPath(topic.id)}>{topic.data.shortTitle}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-about">
+        <h2 id="footer-about">About</h2>
+        <ul>
+          <li><a href={ABOUT_ROUTE}>About and methodology</a></li>
+          <li><a href={DISCLOSURES_ROUTE}>Disclosures and privacy</a></li>
+          <li><a href={`mailto:${CONTACT_EMAIL}`}>Contact and product support</a></li>
+          <li><a href={FEED_ROUTE}>RSS feed</a></li>
+        </ul>
+      </nav>
     </div>
-    <p>{INDEPENDENCE_NOTICE}</p>
-    <p>Copyright &copy; {currentYear} {SITE_NAME}. All rights reserved.</p>
+    <div class="site-footer__legal">
+      <p>{INDEPENDENCE_NOTICE}</p>
+      <p>Copyright &copy; {currentYear} {SITE_NAME}. All rights reserved.</p>
+    </div>
   </div>
 </footer>

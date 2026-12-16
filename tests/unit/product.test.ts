@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   PRODUCT,
+  PRODUCT_BRAND,
+  PRODUCT_EDITION_LABEL,
   PRODUCT_FAQS,
   PRODUCT_FACTS,
   PRODUCT_PARKS,
@@ -8,13 +10,15 @@ import {
   PRODUCT_ETSY_LISTING_URL,
   PRODUCT_SELLER_NOTE,
   PRODUCT_TOURING_SETUP_COUNT,
+  getProductFactRows,
   getProductPrimaryCta,
+  getProductRecord,
   type ProductConfig,
 } from '../../src/lib/product'
 
 describe('product configuration', () => {
   it('keeps product facts centralized and internally consistent', () => {
-    expect(PRODUCT_ROUTE).toBe('/lightning-lane-priority-planner/')
+    expect(PRODUCT_ROUTE).toBe('/park-day-playbook/')
     expect(PRODUCT.name).toBe('Park Day Playbook')
     expect(PRODUCT.customerSheets).toEqual(['MY PARK DAY', 'LIGHTNING LANE PLAYBOOK'])
     expect(PRODUCT_PARKS).toHaveLength(4)
@@ -94,5 +98,53 @@ describe('product configuration', () => {
     expect(PRODUCT_FAQS.map(({ answer }) => answer).join(' ')).not.toMatch(
       /lifetime updates|guaranteed reservations|delivery method|refund policy/i
     )
+  })
+
+  it('describes delivery as one ZIP with the workbook and Read Me', () => {
+    expect(PRODUCT.deliveryMethod).toBe(
+      'Instant digital download from Etsy: a ZIP containing the .xlsx workbook and a Read Me PDF.'
+    )
+    expect(PRODUCT.format).toBe('Excel workbook (.xlsx)')
+  })
+
+  it('names the product brand and the Etsy seller separately from the site', () => {
+    expect(PRODUCT_BRAND).toBe('Decoding the Parks')
+    expect(PRODUCT_SELLER_NOTE).toContain('DecodingTheParks')
+    expect(PRODUCT.supportNote).toContain('Etsy Messages')
+  })
+
+  it('derives the edition stamp from the one edition setting', () => {
+    expect(PRODUCT_EDITION_LABEL).toBe('October 2026 planning edition · reviewed Oct 23, 2026')
+    expect(PRODUCT.updatePolicy).toContain(PRODUCT.strategyEdition.replace(' planning edition', ''))
+  })
+
+  it('publishes one machine-readable record built from the same facts', () => {
+    const record = getProductRecord()
+    expect(record.name).toBe(PRODUCT.name)
+    expect(record.url).toBe('https://decodingdisney.com/park-day-playbook/')
+    expect(record.price).toEqual({ amount: 15, currency: 'USD', display: '$15' })
+    expect(record.buyUrl).toBe(PRODUCT_ETSY_LISTING_URL)
+    expect(record.brand).toBe(PRODUCT_BRAND)
+    expect(record.seller.name).toBe('DecodingTheParks')
+    expect(record.format).toBe(PRODUCT.format)
+    expect(record.delivery).toBe(PRODUCT.deliveryMethod)
+    expect(record.edition).toEqual({
+      name: PRODUCT.strategyEdition,
+      reviewedOn: PRODUCT.strategyReviewedOn,
+    })
+    expect(record.covers.parks).toEqual([...PRODUCT_PARKS])
+    expect(record.covers.touringSetups).toBe(PRODUCT_TOURING_SETUP_COUNT)
+    expect(record.faqs).toEqual(PRODUCT_FAQS.map((faq) => ({ ...faq })))
+    expect(JSON.stringify(record)).not.toMatch(/rating|review"|Windows/i)
+  })
+
+  it('lists every displayed fact from the product record', () => {
+    const { included, purchase } = getProductFactRows()
+    const values = [...included, ...purchase].map(([, value]) => value)
+    for (const fact of Object.values(PRODUCT_FACTS)) {
+      expect(values).toContain(fact)
+    }
+    expect(values).toContain(PRODUCT_EDITION_LABEL)
+    expect(values).toContain(PRODUCT.supportNote)
   })
 })

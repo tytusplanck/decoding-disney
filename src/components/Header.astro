@@ -1,28 +1,40 @@
 ---
 import { PRODUCT_ROUTE } from '../lib/product'
-import { ABOUT_ROUTE, SITE_WORDMARK } from '../lib/site'
+import {
+  ABOUT_ROUTE,
+  ARTICLES_ROUTE,
+  SITE_WORDMARK,
+  START_ROUTE,
+  type ActivePage,
+} from '../lib/site'
 
 interface Props {
-  activePage?: 'about' | 'playbook'
+  activePage?: ActivePage
 }
 
-const { activePage } = Astro.props as Props
+const { activePage } = Astro.props
+const links: { key: ActivePage; href: string; label: string }[] = [
+  { key: 'playbook', href: PRODUCT_ROUTE, label: 'Playbook' },
+  { key: 'articles', href: ARTICLES_ROUTE, label: 'Articles' },
+  { key: 'start', href: START_ROUTE, label: 'Start here' },
+  { key: 'about', href: ABOUT_ROUTE, label: 'About' },
+]
 ---
 
 <header class="site-header">
-  <div class="site-header__inner">
+  <div class="container site-header__inner">
     <a class="site-header__brand" href="/">{SITE_WORDMARK}</a>
-    <nav aria-label="Primary navigation">
-      <ul class="site-header__nav">
-        <li>
-          <a href={PRODUCT_ROUTE} aria-current={activePage === 'playbook' ? 'page' : undefined}>
-            Playbook
-          </a>
-        </li>
-        <li><a href="/#articles">Articles</a></li>
-        <li>
-          <a href={ABOUT_ROUTE} aria-current={activePage === 'about' ? 'page' : undefined}>About</a>
-        </li>
+    <nav class="site-nav" aria-label="Primary">
+      <ul>
+        {
+          links.map((link) => (
+            <li>
+              <a href={link.href} aria-current={activePage === link.key ? 'page' : undefined}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
       </ul>
     </nav>
   </div>

@@ -1,0 +1,33 @@
+---
+import type { BreadcrumbItem } from '../lib/seo'
+
+interface Props {
+  /** Ancestors, root first. The current page is the last item and is not linked. */
+  items: readonly BreadcrumbItem[]
+  /** Keep the current page for screen readers but hide it visually (it repeats the h1). */
+  hideCurrent?: boolean
+}
+
+const { items, hideCurrent = false } = Astro.props
+const ancestors = items.slice(0, -1)
+const current = items.at(-1)
+---
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol>
+    {
+      ancestors.map((item) => (
+        <li>
+          <a href={item.path}>{item.name}</a>
+        </li>
+      ))
+    }
+    {
+      current && (
+        <li aria-current="page" class:list={[{ 'visually-hidden': hideCurrent }]}>
+          {current.name}
+        </li>
+      )
+    }
+  </ol>
+</nav>
