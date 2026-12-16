@@ -202,8 +202,32 @@ describe('seo metadata regression checks', () => {
 
     expect(robots).toContain(`Sitemap: ${SITE_ORIGIN}/sitemap-index.xml`)
     expect(robots).not.toMatch(/^Disallow:\s*\S/m)
-    // One rule for every crawler, search engines and AI agents alike.
-    expect(robots).toBe(`User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap-index.xml\n`)
+    // One group allows every crawler; the major search and AI crawlers are named in it too.
+    expect(robots).toBe(
+      [
+        '# Search engines and AI assistants may read, cite and learn from this site.',
+        ...[
+          'Googlebot',
+          'Bingbot',
+          'OAI-SearchBot',
+          'ChatGPT-User',
+          'GPTBot',
+          'Claude-SearchBot',
+          'Claude-User',
+          'ClaudeBot',
+          'PerplexityBot',
+          'Perplexity-User',
+          'Google-Extended',
+          'Applebot-Extended',
+        ].map((crawler) => `User-agent: ${crawler}`),
+        'User-agent: *',
+        'Content-Signal: search=yes, ai-input=yes, ai-train=yes',
+        'Allow: /',
+        '',
+        `Sitemap: ${SITE_ORIGIN}/sitemap-index.xml`,
+        '',
+      ].join('\n')
+    )
     expect(manifest.name).toBe(SITE_NAME)
     expect(manifest.short_name).toBe('DecodingDisney')
     expect(manifest.icons.every((icon) => icon.src.startsWith('/favicon/'))).toBe(true)

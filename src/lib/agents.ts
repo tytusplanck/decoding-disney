@@ -99,6 +99,40 @@ export async function buildLlmsFullTxt(): Promise<string> {
   ].join('\n')
 }
 
+/**
+ * Search and AI crawlers named in robots.txt. Every crawler is allowed anyway (`User-agent: *`);
+ * naming the major ones records that they are welcome if a default elsewhere changes.
+ */
+export const NAMED_CRAWLERS: readonly string[] = [
+  'Googlebot',
+  'Bingbot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'GPTBot',
+  'Claude-SearchBot',
+  'Claude-User',
+  'ClaudeBot',
+  'PerplexityBot',
+  'Perplexity-User',
+  'Google-Extended',
+  'Applebot-Extended',
+]
+
+/**
+ * Content signals (contentsignals.org): pages may appear in search results, be used to answer
+ * questions in AI assistants, and be used to train AI models.
+ */
+export const CONTENT_SIGNAL = 'search=yes, ai-input=yes, ai-train=yes'
+
 export function buildRobotsTxt(): string {
-  return ['User-agent: *', 'Allow: /', '', `Sitemap: ${absoluteUrl(SITEMAP_ROUTE)}`, ''].join('\n')
+  return [
+    '# Search engines and AI assistants may read, cite and learn from this site.',
+    ...NAMED_CRAWLERS.map((crawler) => `User-agent: ${crawler}`),
+    'User-agent: *',
+    `Content-Signal: ${CONTENT_SIGNAL}`,
+    'Allow: /',
+    '',
+    `Sitemap: ${absoluteUrl(SITEMAP_ROUTE)}`,
+    '',
+  ].join('\n')
 }
